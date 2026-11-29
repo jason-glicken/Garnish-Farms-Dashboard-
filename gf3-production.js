@@ -1,7 +1,8 @@
 /* Production domain: one definition of stage, time, counts, forecast and task logic. */
 (()=>{'use strict';
 const stages=['Grain Spawn','Bulk Substrate','Fruiting'],keys=['grain_started_on','bulk_started_on','fruiting_started_on'];
-const defaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
+const defaults={ 'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14 };
+const legacyDefaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
 const inactive=new Set(['harvested','contaminated','discarded','archived','inactive','complete','completed']);
 const iso=d=>{if(!d)return null;const x=String(d).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x:null};
 const date=d=>{const s=iso(d);return s?new Date(s+'T12:00:00'):null};
@@ -14,8 +15,16 @@ const active=x=>!inactive.has(String(x?.status||'Active').toLowerCase())&&stage(
 const stageStart=(x,s)=>iso(x?.[keys[stages.indexOf(s)]])||(stage(x)===s?iso(x.current_stage_started_on)||iso(x.date):null);
 const start=x=>iso(x.current_stage_started_on)||stageStart(x,stage(x))||iso(x.date)||iso(x.created_at);
 const shakeDate=x=>{const direct=iso(x?.shake_on)||iso(x?.shaken_on)||iso(x?.shake_date);if(direct)return direct;const h=Array.isArray(x?.stage_history)?x.stage_history.slice().reverse().find(v=>String(v?.stage||'').toLowerCase()==='shake'||String(v?.event||'').toLowerCase()==='shake'):null;return iso(h?.date||h?.started_on)};
-const originalTargets=x=>{const raw=x?.target_days||{},o={},baseline={...defaults,'Bulk Substrate':14};stages.forEach(s=>o[s]=Math.max(1,Number(raw[s]??baseline[s])||baseline[s]));return o};
-const targets=(x,settings)=>{let config=settings;try{if(!config&&typeof localStorage!=='undefined')config=JSON.parse(localStorage.getItem('gf-targets')||'{}')}catch{}const over=config?.overrides?.[String(x?.itemId??x?.id??'')]||{},o={};stages.forEach(s=>o[s]=Math.max(1,Number(over[s]??config?.[s]??defaults[s])||defaults[s]));return o};
+const originalTargets=x=>{const raw=x?.target_days||{},o={},baseline={...defaults};stages.forEach(s=>o[s]=Math.max(1,Number(raw[s]??baseline[s])||baseline[s]));return o};
+const targets=(x,settings)=>{
+ let config=settings;
+ try{if(!config&&typeof localStorage!=='undefined')config=JSON.parse(localStorage.getItem('gf-targets')||'{}')}catch{}
+ const over=config?.overrides?.[String(x?.itemId??x?.id??'')]||{},o={};
+ // Migrate only the previous built-in values; preserve any genuinely custom target.
+ const migrate=(s,value)=>Number(value)===legacyDefaults[s]?defaults[s]:value;
+ stages.forEach(s=>o[s]=Math.max(1,Number(migrate(s,over[s]??config?.[s]??defaults[s]))||defaults[s]));
+ return o;
+};
 function lifecycle(x,settings){const current=stage(x),t=targets(x,settings),todayISO=today(),segments=[];for(let i=0;i<3;i++){const s=stages[i],from=stageStart(x,s);if(!from)continue;let to=null;if(i<2)to=stageStart(x,stages[i+1]);if(!to&&(current==='Harvested'||(current===s&&active(x))))to=current==='Harvested'?iso(x.harvested_on)||todayISO:todayISO;if(!to)continue;segments.push({stage:s,start:from,end:to,days:Math.max(0,diff(from,to)||0),target:t[s],complete:current==='Harvested'||stages.indexOf(current)>i})}
  const currentDate=start(x),elapsed=currentDate?Math.max(0,diff(currentDate)||0):null;
  const forecastStart=stage(x)==='Harvested'?null:(start(x)||todayISO);let cursor=forecastStart;const forecast=stages.map(s=>{const from=cursor,to=cursor?add(cursor,t[s]):null;cursor=to;return {stage:s,start:from,end:to,days:t[s]}});return {current,elapsed,segments,forecast,targets:t,originalTargets:originalTargets(x),totalTarget:Object.values(t).reduce((a,b)=>a+b,0),originalTotal:Object.values(originalTargets(x)).reduce((a,b)=>a+b,0),variance:elapsed===null?null:elapsed-Object.values(t).slice(0,Math.max(1,stages.indexOf(current)+1)).reduce((a,b)=>a+b,0)}}

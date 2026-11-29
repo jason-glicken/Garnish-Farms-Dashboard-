@@ -11,7 +11,7 @@ function normalizeSnapshot(parents,items,harvests,cultures){
  for(const item of items){const k=String(item.batch_id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item)}
  const containers=[];
  for(const item of items){const p=parentById.get(String(item.batch_id))||{},siblings=groups.get(String(item.batch_id))||[item];
- containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:siblings.findIndex(x=>x.id===item.id)+1,unitTotal:siblings.length,isLegacy:false})}
+  containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:siblings.findIndex(x=>x.id===item.id)+1,unitTotal:siblings.length,isLegacy:false})}
  for(const p of parents){if(!groups.has(String(p.id))){const n=Math.max(1,Number(p.quantity)||1);for(let i=1;i<=n;i++)containers.push({...p,recordType:'legacy',itemId:null,parentId:p.id,parentBatchId:p.batch_id,parentLabel:p.batch_id,container_id:n>1?`${p.batch_id}-${i}`:p.batch_id,unitIndex:i,unitTotal:n,isLegacy:true})}}
  return {parents,items,containers,harvests,cultures,loadedAt:new Date().toISOString()};
 }
@@ -28,7 +28,7 @@ const store={
  invalidate(){snapshot=null},
  async createBatch(payload,count){
   const {data:p,error}=await q().from('batches').insert([payload]).select().single();if(error)throw error;
-  const rows=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14},stage_history:[]}));
+  const rows=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14},stage_history:[]}));
   const ins=await q().from('batch_items').insert(rows);if(ins.error){await q().from('batches').delete().eq('id',p.id);throw ins.error}this.invalidate();return p;
  },
  async updateContainer(id,patch){const {data,error}=await q().from('batch_items').update({...patch,updated_at:new Date().toISOString()}).eq('id',id).select().single();if(error)throw error;this.invalidate();return data},
