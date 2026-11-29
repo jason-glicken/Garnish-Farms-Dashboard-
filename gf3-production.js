@@ -1,9 +1,9 @@
 /* Production domain: one definition of stage, time, counts, forecast and task logic. */
 (()=>{'use strict';
 const stages=['Grain Spawn','Bulk Substrate','Fruiting'],keys=['grain_started_on','bulk_started_on','fruiting_started_on'];
-const defaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
+const defaults={ 'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14 };
 // Previous farm defaults; migrate these values only, preserving custom overrides.
-const legacyDefaults={ 'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14 };
+const legacyDefaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
 const inactive=new Set(['harvested','contaminated','discarded','archived','inactive','complete','completed']);
 const iso=d=>{if(!d)return null;const x=String(d).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x:null};
 const date=d=>{const s=iso(d);return s?new Date(s+'T12:00:00'):null};
