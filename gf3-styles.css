@@ -222,6 +222,9 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
 .target-segment { border:1px solid color-mix(in srgb,var(--stage-color) 62%,white); border-right-width:2px; background:color-mix(in srgb,var(--stage-color) 28%,white); }
 .elapsed-marker { position:absolute; z-index:3; top:50%; left:var(--marker); width:8px; height:8px; transform:translate(-50%,-50%); border:2px solid #fff; border-radius:50%; background:#173c28; box-shadow:0 0 0 1px #173c28; pointer-events:none; }
 .shake-marker { width:8px; height:8px; background:#a23bb5; box-shadow:0 0 0 1px #8e2da2; }
+.stage-marker { width:6px; height:6px; border:1px solid #fff; background:#34443a; box-shadow:0 0 0 1px #34443a; }
+.stage-date-label { color:#465248; font-weight:650; }
+.shake-date-label-row { height:13px; }
 .shake-date-label-row { position:relative; height:14px; margin-top:1px; overflow:visible; }
 .shake-date-label { position:absolute; left:clamp(25px,var(--marker),calc(100% - 25px)); transform:translateX(-50%); color:#59645b; font-size:8px; line-height:1; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .timeline-baseline-note { margin-top:3px; color:var(--muted); font-size:9px; text-align:right; }

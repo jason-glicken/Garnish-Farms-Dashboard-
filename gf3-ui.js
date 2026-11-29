@@ -44,13 +44,12 @@ function timeline(x){
  const targetEnd=P.add(first,l.totalTarget);
  return `<div class="timeline-block shared-clock-timeline" style="--strain-color:${meta.color};--strain-bg:${meta.bg}">
  <div class="lane-head"><b>ACTUAL</b><span>Day ${elapsed} · recorded stage transitions</span></div>
- <div class="shared-timeline-track"><div class="shared-timeline-segments">${actualSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${shakeActualMarker}</div>
- <div class="shake-date-label-row">${actualShakeLabel}</div>
+ <div class="shared-timeline-track"><div class="shared-timeline-segments">${actualSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${dateMarkers(actualDates)}${shakeActualMarker}</div>
+ <div class="shake-date-label-row">${dateLabels(actualDates)}${actualShakeLabel}</div>
  <div class="timeline-labels"><span>Grain ${l.segments.find(a=>a.stage===stages[0])?.days??(P.stage(x)===stages[0]?elapsed:'Not started')}${l.segments.some(a=>a.stage===stages[0])||P.stage(x)===stages[0]?'d':''}</span><span>Substrate ${l.segments.find(a=>a.stage===stages[1])?.days??(P.stage(x)===stages[1]?Math.max(0,P.diff(P.stageStart(x,stages[1]))||0):'Not started')}${l.segments.some(a=>a.stage===stages[1])||P.stage(x)===stages[1]?'d':''}</span><span>Fruiting ${l.segments.find(a=>a.stage===stages[2])?.days??(P.stage(x)===stages[2]?Math.max(0,P.diff(P.stageStart(x,stages[2]))||0):'Not started')}${l.segments.some(a=>a.stage===stages[2])||P.stage(x)===stages[2]?'d':''}</span></div>
  <div class="lane-head targeted"><b>TARGETED</b></div>
- <div class="shared-timeline-track target-track"><div class="shared-timeline-segments">${targetSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${shakeTargetMarker}</div>
- <div class="shake-date-label-row">${targetShakeLabel}</div>
- <div class="timeline-baseline-note">Target end: ${P.fmt(targetEnd)}</div>
+ <div class="shared-timeline-track target-track"><div class="shared-timeline-segments">${targetSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${dateMarkers(targetDates)}${shakeTargetMarker}</div>
+ <div class="shake-date-label-row">${dateLabels(targetDates)}${targetShakeLabel}</div>
  </div>`;
 }
 function card(x){
