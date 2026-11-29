@@ -1,8 +1,9 @@
 /* Production domain: one definition of stage, time, counts, forecast and task logic. */
 (()=>{'use strict';
 const stages=['Grain Spawn','Bulk Substrate','Fruiting'],keys=['grain_started_on','bulk_started_on','fruiting_started_on'];
-const defaults={ 'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14 };
-const legacyDefaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
+const defaults={ 'Grain Spawn':14,'Bulk Substrate':21,'Fruiting':14 };
+// Previous farm defaults; migrate these values only, preserving custom overrides.
+const legacyDefaults={ 'Grain Spawn':21,'Bulk Substrate':14,'Fruiting':14 };
 const inactive=new Set(['harvested','contaminated','discarded','archived','inactive','complete','completed']);
 const iso=d=>{if(!d)return null;const x=String(d).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x:null};
 const date=d=>{const s=iso(d);return s?new Date(s+'T12:00:00'):null};
@@ -27,7 +28,7 @@ const targets=(x,settings)=>{
 };
 function lifecycle(x,settings){const current=stage(x),t=targets(x,settings),todayISO=today(),segments=[];for(let i=0;i<3;i++){const s=stages[i],from=stageStart(x,s);if(!from)continue;let to=null;if(i<2)to=stageStart(x,stages[i+1]);if(!to&&(current==='Harvested'||(current===s&&active(x))))to=current==='Harvested'?iso(x.harvested_on)||todayISO:todayISO;if(!to)continue;segments.push({stage:s,start:from,end:to,days:Math.max(0,diff(from,to)||0),target:t[s],complete:current==='Harvested'||stages.indexOf(current)>i})}
  const currentDate=start(x),elapsed=currentDate?Math.max(0,diff(currentDate)||0):null;
- const forecastStart=stage(x)==='Harvested'?null:(start(x)||todayISO);let cursor=forecastStart;const forecast=stages.map(s=>{const from=cursor,to=cursor?add(cursor,t[s]):null;cursor=to;return {stage:s,start:from,end:to,days:t[s]}});return {current,elapsed,segments,forecast,targets:t,originalTargets:originalTargets(x),totalTarget:Object.values(t).reduce((a,b)=>a+b,0),originalTotal:Object.values(originalTargets(x)).reduce((a,b)=>a+b,0),variance:elapsed===null?null:elapsed-Object.values(t).slice(0,Math.max(1,stages.indexOf(current)+1)).reduce((a,b)=>a+b,0)}}
+ const forecastStart=stage(x)==='Harvested'?null:(start(x)||todayISO);let cursor=forecastStart;const forecast=stages.map(s=>{const from=cursor,to=from?add(from,t[s]):null;cursor=to;return {stage:s,start:from,end:to,days:t[s]}});return {current,elapsed,segments,forecast,targets:t,originalTargets:originalTargets(x),totalTarget:Object.values(t).reduce((a,b)=>a+b,0),originalTotal:Object.values(originalTargets(x)).reduce((a,b)=>a+b,0),variance:elapsed===null?null:elapsed-Object.values(t).slice(0,Math.max(1,stages.indexOf(current)+1)).reduce((a,b)=>a+b,0)}}
 function unitLabel(x){const raw=String(x.parentBatchId||x.parentLabel||x.batch_id||''),base=raw.replace(/^(.*-\d{6})(?:-\d+)+$/,'$1');const position=Math.max(1,Number(x.unitIndex)||1);return base?`${base}-${position}`:'Unassigned'}
 function counts(rows){const a=rows.filter(active);const jars=a.filter(x=>/jar/i.test(x.container||'')).length;const bags=a.filter(x=>/bag|block/i.test(x.container||'')).length;const unknown=a.filter(x=>!String(x.container||'').trim());return {batches:new Set(a.map(x=>String(x.parentId??x.batch_id??x.id))).size,jars:jars+unknown.filter(x=>stage(x)==='Grain Spawn').length,bags:bags+unknown.filter(x=>stage(x)==='Bulk Substrate').length,fruiting:a.filter(x=>stage(x)==='Fruiting').length,active:a.length,total:rows.length}}
 function forecast(rows,months=3){const end=add(today(),months*30);return rows.filter(active).map(x=>({item:x,lifecycle:lifecycle(x),nextStage:stage(x)==='Grain Spawn'?'Bulk Substrate':stage(x)==='Bulk Substrate'?'Fruiting':'Harvest review',due:add(start(x),targets(x)[stage(x)]||14)})).filter(x=>x.due&&x.due<=end).sort((a,b)=>a.due.localeCompare(b.due))}
@@ -37,7 +38,8 @@ function tasks(rows){
   const s=stage(x),t=targets(x),elapsed=diff(start(x)),limit=t[s]||14;
   out.push({item:x,stage:s,elapsed,limit,due:add(start(x),limit),action:s==='Grain Spawn'?'Review colonization / move to Bulk Substrate':s==='Bulk Substrate'?'Move to Fruiting':'Check fruiting and harvest readiness',overdue:elapsed!==null&&elapsed>=limit,kind:'stage'});
   const grainStart=stageStart(x,'Grain Spawn')||iso(x.date)||iso(x.created_at),shaken=shakeDate(x);
-  if(!x.isLegacy&&grainStart&&!shaken){
+  // Shake is a day-14 milestone for an unshaken, active grain-spawn jar only.
+  if(!x.isLegacy&&s==='Grain Spawn'&&/jar/i.test(String(x.container||'Jar'))&&grainStart&&!shaken){
    const due=add(grainStart,14),daysUntil=diff(today(),due),overdue=daysUntil!==null&&daysUntil<0,approaching=daysUntil!==null&&daysUntil>=0&&daysUntil<=3;
    out.push({item:x,stage:'Grain Spawn',elapsed:Math.max(0,diff(grainStart)||0),limit:14,due,action:overdue?'Shake grain spawn · Overdue':daysUntil===0?'Shake grain spawn · Due today':approaching?'Shake grain spawn · Approaching':'Shake grain spawn',overdue,approaching,kind:'shake'});
   }
