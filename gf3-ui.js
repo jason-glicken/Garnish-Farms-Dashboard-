@@ -39,8 +39,8 @@ function timeline(x){
  const marker=pct(elapsed);
  const shakeActualMarker=actualShakeDay===null?'':`<i class="elapsed-marker shake-marker" style="--marker:${pct(actualShakeDay)}%" title="Actual shake: ${P.fmt(actualShake)}"></i>`;
  const shakeTargetMarker=`<i class="elapsed-marker shake-marker" style="--marker:${pct(14)}%" title="Shake due: ${P.fmt(targetShake)} (Day 14)"></i>`;
- const actualShakeLabel=actualShakeDay===null?'':`<span class="shake-date-label" style="--marker:${pct(actualShakeDay)}%">${P.fmt(actualShake).slice(0,5)}</span>`;
- const targetShakeLabel=`<span class="shake-date-label" style="--marker:${pct(14)}%">${P.fmt(targetShake).slice(0,5)}</span>`;
+ const actualShakeLabel=actualShakeDay===null?'':`<span class="shake-date-label" style="--marker:${pct(actualShakeDay)}%">${P.fmt(actualShake)}</span>`;
+ const targetShakeLabel=`<span class="shake-date-label" style="--marker:${pct(14)}%">${P.fmt(targetShake)}</span>`;
  const targetEnd=P.add(first,l.totalTarget);
  return `<div class="timeline-block shared-clock-timeline" style="--strain-color:${meta.color};--strain-bg:${meta.bg}">
  <div class="lane-head"><b>ACTUAL</b><span>Day ${elapsed} · recorded stage transitions</span></div>
