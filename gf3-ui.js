@@ -39,13 +39,17 @@ function timeline(x){
  const marker=pct(elapsed);
  const shakeActualMarker=actualShakeDay===null?'':`<i class="elapsed-marker shake-marker" style="--marker:${pct(actualShakeDay)}%" title="Actual shake: ${P.fmt(actualShake)}"></i>`;
  const shakeTargetMarker=`<i class="elapsed-marker shake-marker" style="--marker:${pct(14)}%" title="Shake due: ${P.fmt(targetShake)} (Day 14)"></i>`;
+ const actualShakeLabel=actualShakeDay===null?'':`<span class="shake-date-label" style="--marker:${pct(actualShakeDay)}%">${P.fmt(actualShake).slice(0,5)}</span>`;
+ const targetShakeLabel=`<span class="shake-date-label" style="--marker:${pct(14)}%">${P.fmt(targetShake).slice(0,5)}</span>`;
  const targetEnd=P.add(first,l.totalTarget);
  return `<div class="timeline-block shared-clock-timeline" style="--strain-color:${meta.color};--strain-bg:${meta.bg}">
  <div class="lane-head"><b>ACTUAL</b><span>Day ${elapsed} · recorded stage transitions</span></div>
  <div class="shared-timeline-track"><div class="shared-timeline-segments">${actualSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${shakeActualMarker}</div>
+ <div class="shake-date-label-row">${actualShakeLabel}</div>
  <div class="timeline-labels"><span>Grain ${l.segments.find(a=>a.stage===stages[0])?.days??(P.stage(x)===stages[0]?elapsed:'Not started')}${l.segments.some(a=>a.stage===stages[0])||P.stage(x)===stages[0]?'d':''}</span><span>Substrate ${l.segments.find(a=>a.stage===stages[1])?.days??(P.stage(x)===stages[1]?Math.max(0,P.diff(P.stageStart(x,stages[1]))||0):'Not started')}${l.segments.some(a=>a.stage===stages[1])||P.stage(x)===stages[1]?'d':''}</span><span>Fruiting ${l.segments.find(a=>a.stage===stages[2])?.days??(P.stage(x)===stages[2]?Math.max(0,P.diff(P.stageStart(x,stages[2]))||0):'Not started')}${l.segments.some(a=>a.stage===stages[2])||P.stage(x)===stages[2]?'d':''}</span></div>
  <div class="lane-head targeted"><b>TARGETED</b></div>
  <div class="shared-timeline-track target-track"><div class="shared-timeline-segments">${targetSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${shakeTargetMarker}</div>
+ <div class="shake-date-label-row">${targetShakeLabel}</div>
  <div class="timeline-baseline-note">Target end: ${P.fmt(targetEnd)}</div>
  </div>`;
 }
@@ -55,9 +59,9 @@ function card(x){
  const onContainerPage=new URLSearchParams(location.search).get('page')==='container',isJar=/jar/i.test(x.container||''),actualShake=P.shakeDate(x);
  const shakeButton=!x.isLegacy&&isJar?`<button class="btn outline shake-now-btn" type="button" data-shake-now="${esc(key)}">${actualShake?'Update Shake':'Mark Shaken'}</button>`:'';
  const shakeForm=onContainerPage&&!x.isLegacy?`<form class="shake-date-form" id="shakeDateForm" data-shake-id="${esc(key)}"><label for="shake-date-${esc(key)}">Actual shake date</label><input id="shake-date-${esc(key)}" name="shake_date" type="date" value="${esc(actualShake||'')}"><button class="btn outline" type="submit">Save shake date</button></form>`:'';
- const l=P.lifecycle(x),harvestDate=expectedHarvest(x,l),harvestNote=harvestDate?`<div class="timeline-baseline-note" style="margin-top:7px;font-size:11px;font-weight:700">Expected harvest: ${P.fmt(harvestDate)}</div>`:'';
+ const l=P.lifecycle(x),harvestDate=expectedHarvest(x,l),harvestNote=harvestDate?`<div class="expected-harvest-note">Expected harvest: ${P.fmt(harvestDate)}</div>`:'';
  const managePlan=onContainerPage&&!x.isLegacy?`<div class="timeline-baseline-note" style="margin-top:9px;text-align:left;font-size:11px">Original baseline: ${l.originalTotal} days · Current plan: ${l.totalTarget} days</div>`:'';
- return `<article class="record" id="record-${esc(key)}" data-stage="${esc(st)}" data-strain="${esc(x.strain||'')}" style="--strain-color:${meta.color};--strain-bg:${meta.bg}"><div class="record-top"><div><h3>${esc(x.strain||'Unknown strain')}</h3><a class="record-id" href="${link}">${esc(id)}</a> ${x.unitTotal>1?`<span class="badge">${x.unitIndex} of ${x.unitTotal}</span>`:''}<div class="record-kind">${esc(kind)} - ${esc(stageShort)}</div></div></div><div class="record-controls">${promotion}${shakeButton}<a class="btn outline" href="${link}">Manage container</a></div><p class="record-meta">Stage start: ${P.fmt(P.start(x))} · Parent batch: ${esc(x.parentBatchId||'—')}</p>${timeline(x)}${harvestNote}${managePlan}${shakeForm}</article>`;
+ return `<article class="record" id="record-${esc(key)}" data-stage="${esc(st)}" data-strain="${esc(x.strain||'')}" style="--strain-color:${meta.color};--strain-bg:${meta.bg}"><div class="record-header-row"><div class="record-top"><div><h3>${esc(x.strain||'Unknown strain')}</h3><a class="record-id" href="${link}">${esc(id)}</a> ${x.unitTotal>1?`<span class="badge">${x.unitIndex} of ${x.unitTotal}</span>`:''}<div class="record-kind">${esc(kind)} - ${esc(stageShort)}</div></div></div><div class="record-controls">${promotion}${shakeButton}<a class="btn outline" href="${link}">Manage container</a></div></div><p class="record-meta">Stage start: ${P.fmt(P.start(x))} · Parent batch: ${esc(x.parentBatchId||'—')}</p>${timeline(x)}${harvestNote}${managePlan}${shakeForm}</article>`;
 }
 function cards(rows){return rows.length?`<div class="records">${rows.map(card).join('')}</div>`:`<div class="empty">No matching production records.</div>`}
 function panel(t,body,sub=''){
