@@ -35,7 +35,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .head-actions .btn { min-height:38px; }
 .head-actions .btn.outline { border-color:transparent; background:transparent; box-shadow:none; }
 .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; min-width:0; }
-.kpi { display:flex; min-width:0; min-height:49px; flex-direction:column; justify-content:center; align-items:center; gap:2px; overflow:hidden; padding:5px 3px; border:1px solid #dfe4e1; border-radius:12px; background:#f1f5f1; color:inherit; text-align:center; text-decoration:none; }
+.kpi { display:flex; min-width:0; min-height:40px; flex-direction:column; justify-content:center; align-items:center; gap:2px; overflow:hidden; padding:5px 3px; border:1px solid #dfe4e1; border-radius:12px; background:#f1f5f1; color:inherit; text-align:center; text-decoration:none; }
 .kpi:nth-child(n) { background:#f1f5f1; }
 .kpi span { display:block; color:#68716b; font-size:9px; line-height:1.05; font-weight:700; letter-spacing:.25px; }
 .kpi strong { display:flex; align-items:center; justify-content:center; gap:3px; color:var(--green); font-size:17px; line-height:1.05; white-space:nowrap; }
@@ -229,7 +229,13 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
 .target-track { border-style:dashed; background:#f8faf8; }
 .target-segment { border:1px solid color-mix(in srgb,var(--stage-color) 62%,white); border-right-width:2px; background:color-mix(in srgb,var(--stage-color) 28%,white); }
 .elapsed-marker { position:absolute; z-index:3; top:50%; left:var(--marker); width:10px; height:10px; transform:translate(-50%,-50%); border:2px solid #fff; border-radius:50%; background:#173c28; box-shadow:0 0 0 1px #173c28; pointer-events:none; }
+.shake-marker { z-index:4; width:8px; height:8px; border:1px solid #fff; background:#d97706; box-shadow:0 0 0 1px #a65300; }
 .timeline-baseline-note { margin-top:3px; color:var(--muted); font-size:9px; text-align:right; }
+.shake-date-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:7px; margin-top:10px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:#fbfcfa; }
+.shake-date-form label { grid-column:1/-1; color:var(--green); font-size:11px; font-weight:750; }
+.shake-date-form input { width:100%; min-width:0; padding:7px 8px; border:1px solid #cfd8d0; border-radius:8px; background:#fff; font-size:12px; }
+.shake-date-form .btn { min-height:34px; padding:6px 9px; font-size:11px; }
+.shake-date-form small { grid-column:1/-1; color:var(--muted); font-size:10px; }
 .record-kind { color:var(--muted); }
 .panel > * { min-width:0; }
 .panel .table-wrap { max-width:100%; }
@@ -348,6 +354,11 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
   white-space: nowrap;
 }
 
+/* Header refinements: compact, equal-height KPI and action rows. */
+#gf-header .site-header .kpis .kpi { min-height:40px; }
+#gf-header .site-header .actions-row > .btn,
+#gf-header .site-header .actions-row > .yield-pill { min-height:40px; }
+
 /* Header refinements: tighter action row and a white strain-navigation card. */
 .actions-row > .btn,
 .actions-row > .yield-pill {
@@ -386,7 +397,7 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
 @media (max-width:420px) {
   .actions-row > .btn,
   .actions-row > .yield-pill {
-    min-height:36px;
+    min-height:40px;
     padding:3px 4px;
     font-size:10px;
   }
