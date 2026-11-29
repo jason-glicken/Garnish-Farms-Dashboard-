@@ -41,7 +41,11 @@ function timeline(x){
  const shakeTargetMarker=`<i class="elapsed-marker shake-marker" style="--marker:${pct(14)}%" title="Shake due: ${P.fmt(targetShake)} (Day 14)"></i>`;
  const actualShakeLabel=actualShakeDay===null?'':`<span class="shake-date-label" style="--marker:${pct(actualShakeDay)}%">${P.fmt(actualShake)}</span>`;
  const targetShakeLabel=`<span class="shake-date-label" style="--marker:${pct(14)}%">${P.fmt(targetShake)}</span>`;
- const targetEnd=P.add(first,l.totalTarget);
+ const actualDates=stages.map(stage=>({date:P.stageStart(x,stage)})).filter(item=>item.date).map(item=>({date:item.date,position:pct(Math.max(0,P.diff(first,item.date)||0))}));
+ let targetOffset=0;
+ const targetDates=stages.map(stage=>{const item={date:P.add(first,targetOffset),position:pct(targetOffset)};targetOffset+=Number(t[stage]||0);return item});
+ const dateMarkers=items=>items.map(item=>`<i class="elapsed-marker stage-marker" style="--marker:${item.position}%" title="Stage start: ${P.fmt(item.date)}"></i>`).join('');
+ const dateLabels=items=>items.map(item=>`<span class="shake-date-label stage-date-label" style="--marker:${item.position}%">${P.fmt(item.date)}</span>`).join('');
  return `<div class="timeline-block shared-clock-timeline" style="--strain-color:${meta.color};--strain-bg:${meta.bg}">
  <div class="lane-head"><b>ACTUAL</b><span>Day ${elapsed} · recorded stage transitions</span></div>
  <div class="shared-timeline-track"><div class="shared-timeline-segments">${actualSegments}</div><i class="elapsed-marker" style="--marker:${marker}%"></i>${dateMarkers(actualDates)}${shakeActualMarker}</div>
