@@ -3,14 +3,15 @@ const P=window.GFProduction,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&a
 const strains=[['Blue Oyster','#2458bd','#eef4ff'],["Lion's Mane",'#59616d','#f1f3f6'],['Shiitake','#7139b8','#f5efff'],['Maitake','#28733b','#eaf5eb'],['Pink Oyster','#c12578','#fcebf5'],['Chestnut','#ae3c20','#fff0e7'],['Golden Teacher','#e9b521','#fff7d6'],['Pioppino','#007f86','#e4f5f5'],['Reishi','#b51d38','#fcebf0']];
 const strainMeta=Object.fromEntries(strains.map(([name,color,bg])=>[name,{color,bg}]));
 const strainStyle=name=>{const m=strainMeta[name]||{color:'#64748b',bg:'#f1f5f9'};return `--strain-color:${m.color};--strain-bg:${m.bg}`};
-const href=(page,params={})=>{const u=new URL('index.html',location.href),current=new URLSearchParams(location.search);u.searchParams.set('page',page);const chosen=page==='home'?'':(params.strain||current.get('filter')||(current.get('page')==='strain'?current.get('strain'):''));if(chosen)u.searchParams.set('filter',chosen);else u.searchParams.delete('filter');if(page==='home')u.searchParams.delete('strain');Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
+const releaseVersion=new URL(document.currentScript.src).searchParams.get('v');
+const href=(page,params={})=>{const u=new URL('index.html',location.href),current=new URLSearchParams(location.search);u.searchParams.set('page',page);if(releaseVersion)u.searchParams.set('v',releaseVersion);const chosen=page==='home'?'':(params.strain||current.get('filter')||(current.get('page')==='strain'?current.get('strain'):''));if(chosen)u.searchParams.set('filter',chosen);else u.searchParams.delete('filter');if(page==='home')u.searchParams.delete('strain');Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
 function header(data){
  const current=new URLSearchParams(location.search),page=current.get('page')||'home';
  const selected=page==='strain'?(current.get('strain')||''):(current.get('filter')||''),activeStrain=selected,activeMeta=strainMeta[activeStrain];
  if(activeMeta){document.documentElement.style.setProperty('--active-strain-color',activeMeta.color);document.documentElement.style.setProperty('--active-strain-bg',activeMeta.bg);document.documentElement.dataset.activeStrain=activeStrain}
  else{document.documentElement.style.removeProperty('--active-strain-color');document.documentElement.style.removeProperty('--active-strain-bg');delete document.documentElement.dataset.activeStrain}
  const scopedContainers=selected?data.containers.filter(x=>x.strain===selected):data.containers,scopedParents=selected?data.parents.filter(x=>x.strain===selected):data.parents,scopedHarvests=selected?data.harvests.filter(x=>x.strain===selected):data.harvests;const rows=data.containers.filter(P.active),c=P.counts(rows),yieldLbs=data.harvests.reduce((n,h)=>n+Number(h.weight_lbs||0),0);
- const filterHref=name=>{const q=new URLSearchParams(location.search);if(page==='strain'){if(name){q.set('strain',name);q.set('filter',name)}else{q.delete('strain');q.delete('filter');q.set('page','home')}}else if(name)q.set('filter',name);else q.delete('filter');return 'index.html?'+q.toString()};
+ const filterHref=name=>{const q=new URLSearchParams(location.search);if(page==='strain'){if(name){q.set('strain',name);q.set('filter',name)}else{q.delete('strain');q.delete('filter');q.set('page','home')}}else if(name)q.set('filter',name);else q.delete('filter');if(releaseVersion)q.set('v',releaseVersion);return 'index.html?'+q.toString()};
  const host=document.querySelector('#gf-header');if(!host)return;
  const kpis=[['BATCHES','',c.batches,'batches'],['JARS','🫙',c.jars,'jars'],['BAGS','🟫',c.bags,'bags'],['FRUITING','🍄',c.fruiting,'fruiting']];
  host.innerHTML=`<header class="site-header">
@@ -19,7 +20,7 @@ function header(data){
  <div class="kpis">${kpis.map(([n,icon,v,p])=>`<a class="kpi ${page===p?'active':''}" href="${href(p)}" aria-current="${page===p?'page':'false'}"><span>${n}</span><strong>${icon?`<i class="kpi-icon" aria-hidden="true">${icon}</i>`:''}<b>${v}</b></strong></a>`).join('')}</div>
  <div class="actions-row"><a class="btn" href="${href('new-batch')}">+ New Batch</a><a class="btn harvest-btn" href="${href('harvest')}">Harvest</a><a class="yield-pill" href="${href('yield')}">Total Farm Yield<strong>${yieldLbs.toFixed(1)} lbs</strong></a></div>
  <nav class="strain-nav" aria-label="Filter by strain"><a class="strain-filter-all ${selected?'':'active'}" href="${filterHref('')}">All strains</a>
- ${strains.map(([s,c,b])=>`<a class="${selected===s?'active':''}" style="--strain-color:${c};--strain-bg:${b}" href="${filterHref(s)}" aria-pressed="${selected===s}">${esc(s)}</a>`).join('')}</nav></header>`;
+ ${strains.map(([s,c,b])=>`<a class="${selected===s?'active':''}" style="--strain-color:${c};--strain-bg:${b}" href="${filterHref(s)}" aria-current="${selected===s?'true':'false'}">${esc(s)}</a>`).join('')}</nav></header>`;
 }
 function title(t,sub=''){if(t==='Upcoming Tasks')sub='Scheduled care actions for individual containers';return `<div class="page-title"><h2>${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div>`}
 function expectedHarvest(x,l){
