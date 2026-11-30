@@ -10,7 +10,10 @@
 - Make changes against the latest repository state, not an old ZIP, stale local copy, or remembered code snapshot.
 - Preserve existing production records, Supabase configuration, authentication, calculations, IDs, and working features unless the user explicitly asks to change them.
 - Do not claim a change was pushed, deployed, or verified unless the corresponding operation actually succeeded.
-- If repository write access is available, commit the change to GitHub and verify the resulting file/commit. If it is not available, provide a complete, tested ZIP based on the latest repository contents and clearly explain the manual replacement steps.
+- Direct GitHub updates are the default workflow as of 2026-11-30, when branch creation, file writing, committing, and read-back were successfully verified. This supersedes earlier read-only/manual-upload instructions.
+- Start each approved change from the latest `main` on a dedicated development branch. Edit existing canonical files, validate the changes, commit them, read back the committed files, and open a pull request for review. Do not merge into `main` or deploy without the user's approval.
+- Report the branch, commit, pull request, checks performed, and any checks not performed. Do not confuse a committed branch with a deployed website.
+- If a write fails, report the actual error and use the ZIP fallback when needed; do not repeatedly attempt the same failed operation or ask the user to repeat established instructions. Provide a complete, tested ZIP based on the latest repository contents and clear manual replacement steps.
 - A release ZIP must contain the complete site needed for replacement, not a handful of disconnected patches. Do not include unrelated files or overwrite user data/configuration.
 - Do not make the user repeat decisions already recorded here or in the current repository.
 
@@ -117,6 +120,7 @@ These are inspection findings, not permission to make unrelated changes:
 - **Header composition:** Brand/status and Settings, compact production cards, New Batch/Harvest/Yield actions, then the strain ribbon. No duplicate body menu.
 - **Data safety:** Existing production data and Supabase integration must be preserved.
 - **Release discipline:** Use the latest GitHub repository as source; verify the final change and be honest about what could not be tested.
+- **2026-11-30 — GitHub workflow:** Verified direct write access. Use development branches and reviewed pull requests by default; ZIP delivery is a fallback. Preserve all existing architecture and data safety rules.
 
 ---
-*Last reviewed: 2026-11-27*
+*Last reviewed: 2026-11-30*
