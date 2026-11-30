@@ -24,7 +24,23 @@ const auth={
 let snapshot=null,loading=null;
 const store={
  get current(){return snapshot},
- async refresh(force=false){if(snapshot&&!force)return snapshot;if(loading)return loading;loading=(async()=>{const [p,i,h,c]=await Promise.all([rows('batches','created_at'),rows('batch_items','created_at'),rows('harvests','harvest_date'),rows('cultures','created_at')]);snapshot=normalizeSnapshot(p,i,h,c);return snapshot})();try{return await loading}finally{loading=null}},
+ async refresh(force=false){if(snapshot&&!force)return snapshot;if(loading)return loading;loading=(async()=>{const [p,i,h,c]=await Promise.all([rows('batches','created_at'),rows('batch_items','created_at'),rows('harvests','harvest_date'),rows('cultures','created_at')]);snapshot=normalizeSnapshot(p,i,h,c);
+ // One-time import of verified/flagged records from this browser only.
+ // Never overwrite an already-set shared verification status.
+ try{
+   const local=JSON.parse(localStorage.getItem('gf-inventory-check')||'{}');
+   const pending=i.filter(item=>item.inventory_verification==='unverified'&&['verified','flagged'].includes(local[String(item.id)]));
+   let importFailed=false;
+   if(pending.length){
+     const results=await Promise.all(pending.map(item=>q().from('batch_items').update({inventory_verification:local[String(item.id)]}).eq('id',item.id).eq('inventory_verification','unverified').select('id')));
+     importFailed=results.some(r=>r.error);
+     if(importFailed)console.warn('Some local inventory verifications could not be imported.');
+     const fresh=await rows('batch_items','created_at');
+     snapshot=normalizeSnapshot(p,fresh,h,c);
+   }
+   if(!importFailed)localStorage.removeItem('gf-inventory-check');
+ }catch(e){console.warn('Local verification import was skipped',e)}
+ return snapshot})();try{return await loading}finally{loading=null}},
  invalidate(){snapshot=null},
  async createBatch(payload,count){
   const {data:p,error}=await q().from('batches').insert([payload]).select().single();if(error)throw error;
