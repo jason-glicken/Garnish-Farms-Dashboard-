@@ -62,6 +62,7 @@ If code is moved or these responsibilities change, update this table in the same
 - Do not add new CSS sidecars, cache-busting patch files, or repeated override blocks to solve a styling issue. Edit the canonical rule and remove obsolete/conflicting declarations.
 - Avoid broad `!important` overrides. Use a clear cascade and one canonical rule per component/state/breakpoint.
 - Keep header dimensions and styles independent of route and page content.
+- Manage Container uses the same shared record card and list wrapper as production lists, without a nested panel or permanent navigation-focus outline. Management-only content uses centralized CSS.
 
 - Use the canonical strain palette from `gf3-ui.js` for record/list accents and strain badges; keep stage colors separate for timelines. Mixed-strain date groups use individual strain badges, not a misleading single strain color.
 - Recent Activity groups container events by exact record and calendar date, shows the five latest groups with newest events first, and preserves underlying history. Include inactive/harvested container history; retain harvest and culture entries.
