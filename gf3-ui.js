@@ -21,7 +21,7 @@ function header(data){
  <nav class="strain-nav" aria-label="Filter by strain"><a class="strain-filter-all ${selected?'':'active'}" href="${filterHref('')}">All strains</a>
  ${strains.map(([s,c,b])=>`<a class="${selected===s?'active':''}" style="--strain-color:${c};--strain-bg:${b}" href="${filterHref(s)}" aria-pressed="${selected===s}">${esc(s)}</a>`).join('')}</nav></header>`;
 }
-function title(t,sub=''){if(t==='Upcoming Tasks')sub='Scheduled care actions for individual containers';return `<div class="page-title"><div><h2>${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div></div>`}
+function title(t,sub=''){if(t==='Upcoming Tasks')sub='Scheduled care actions for individual containers';return `<div class="page-title"><h2>${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div>`}
 function expectedHarvest(x,l){
  const stages=P.stages,current=P.stage(x),index=stages.indexOf(current);
  if(index<0||!P.active(x))return null;
