@@ -428,3 +428,7 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .record-id { overflow-wrap:anywhere; }
 
 .inventory-verified-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#249447; margin-inline-end:5px; vertical-align:middle; }
+
+/* Inventory indicators consistently precede the container ID link. */
+.gf-inventory-indicator { display:inline-block; vertical-align:middle; margin-inline-end:5px; flex-shrink:0; }
+.gf-inventory-flag { width:8px; height:8px; border-radius:2px; background:#c43e3e; transform:rotate(45deg); }
