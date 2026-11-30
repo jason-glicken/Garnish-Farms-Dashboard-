@@ -1,20 +1,24 @@
-Garnish Farms — consolidated CSS and compact production cards
+GARNISH FARMS DASHBOARD — CURRENT SITE FILES
 
-Replace index.html and gf3-styles.css in the repository root with the two files in this ZIP.
+Source: GitHub repository jason-glicken/Garnish-Farms-Dashboard-
+Branch: main
+Source commit: 54bd4356f1a120dedf554b5b37ba91f727f2d59f
+Commit date: 2026-11-29 20:12:45 UTC
+GitHub Pages build: successful, run 46305211592
 
-What this package does:
-- Keeps all visual styling in gf3-styles.css.
-- Removes the four legacy CSS stylesheet links from index.html.
-- Preserves the existing JavaScript module loading order and behavior.
-- Consolidates the V68 header/strain rules, V69 header-action rules, and V71 timeline-group rules into gf3-styles.css.
-- Keeps the compact card layout with strain / ID / container at the upper left and promotion / Manage Container actions at the upper right.
-- Reduces card padding, button height, metadata spacing, and timeline spacing.
+This package contains the current root files required by index.html.
+Keep all files together in the same folder when deploying.
+The Supabase JavaScript client is loaded from jsDelivr by index.html.
 
-After replacing these two files, delete these now-unreferenced CSS files from the repository:
-- gf3-visual-refinement.css
-- gf3-v68-header-strain-fix.css
-- gf3-v69-header-actions.css
-- gf3-v71-timeline-groups.css
+Included files:
+- index.html
+- gf3-styles.css
+- gf3-data.js
+- gf3-production.js
+- gf3-ui.js
+- gf3-app.js
+- gf3-v69-list-separation.js
+- gf3-v71-timeline-groups.js
 
-Do not delete the JavaScript files gf3-v69-list-separation.js or gf3-v71-timeline-groups.js; they remain loaded by index.html.
-No database schema or production records are changed.
+These are the files from the latest successful GitHub Pages build at the
+source commit above. No files were pushed or changed in GitHub for this package.
