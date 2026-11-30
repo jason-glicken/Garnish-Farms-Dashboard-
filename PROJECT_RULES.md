@@ -85,7 +85,7 @@ Unless the user explicitly requests a change, preserve:
 
 Do not silently remove, replace, or simplify a feature to make a visual change easier.
 
-- Inventory reconciliation uses existing individual records, preserves history on edits/archive, and stores verification progress locally on the device. Permanent deletion requires explicit confirmation and is blocked for last siblings and batches with harvest history. Never delete parent records automatically.
+- Inventory reconciliation uses existing individual records, preserves history on edits/archive, and stores verification progress locally on the device. Permanent deletion requires explicit confirmation and is blocked for last siblings and batches with harvest history. Never delete parent records automatically. Unresolved status excludes only the selected container from active counts, tasks and forecasts while retaining history. Inventory status lists link to canonical cards by database identity; preserve original container numbering and show active versus original quantity. Keep default card controls top right.
 
 ## 6. Required change workflow
 
