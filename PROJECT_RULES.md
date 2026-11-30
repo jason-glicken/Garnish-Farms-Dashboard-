@@ -81,7 +81,7 @@ Unless the user explicitly requests a change, preserve:
 - Strain filtering and the ability to return to all strains.
 - Correct counts and production summaries across Home, Batches, Jars, Bags, Fruiting, and strain views.
 - Calendar, upcoming tasks, recent activity, yield, cultures, and Settings functionality when present in the current release.
-- Established date formatting (MM/DD/YY) and the current batch/container ID conventions.
+- Established date formatting (MM/DD/YYYY) and batch/container IDs using MMDDYY; show active quantity only when different from original quantity.
 
 Do not silently remove, replace, or simplify a feature to make a visual change easier.
 
