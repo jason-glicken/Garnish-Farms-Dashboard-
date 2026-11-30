@@ -28,8 +28,10 @@ function home(d){
  const dateGroups=new Map();
  parents.forEach(p=>{const date=String(p.date||p.created_at||'').slice(0,10)||'undated';if(!dateGroups.has(date))dateGroups.set(date,[]);dateGroups.get(date).push(p)});
  const groups=[...dateGroups.entries()].map(([date,batches])=>{
-  const units=batches.flatMap(p=>rows.filter(x=>String(x.parentId)===String(p.id)));
+  const units=batches.flatMap(p=>(d.containers||rows).filter(x=>String(x.parentId)===String(p.id)));
   const activeUnits=units.filter(P.active);
+  const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄']];
+  const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;return `<span class="home-batch-stage ${count?'is-active':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
   const jarCount=activeUnits.filter(x=>/jar/i.test(x.container||'')||(!x.container&&P.stage(x)==='Grain Spawn')).length;
   const bagCount=activeUnits.filter(x=>/bag|block/i.test(x.container||'')||(!x.container&&P.stage(x)==='Bulk Substrate')).length;
   const fruitCount=activeUnits.filter(x=>P.stage(x)==='Fruiting').length;
@@ -37,7 +39,7 @@ function home(d){
   const harvest=expected.length?P.fmt(expected[Math.floor((expected.length-1)/2)]):'—';
   const taskList=P.tasks(activeUnits),attention=taskList.filter(t=>t.overdue||t.approaching||String(t.due||'')<=P.today()).length;
   const titleDate=date==='undated'?'Undated':P.fmt(date);
-  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span></summary>`;
+  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" aria-label="Batch stage breakdown">${stageTrack}</div></summary>`;
   const batchDetails=batches.map(p=>{
    const batchUnits=rows.filter(x=>String(x.parentId)===String(p.id));
    const entries=batchUnits.map(x=>{
