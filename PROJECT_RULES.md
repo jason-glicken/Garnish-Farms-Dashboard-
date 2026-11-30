@@ -85,6 +85,8 @@ Unless the user explicitly requests a change, preserve:
 
 Do not silently remove, replace, or simplify a feature to make a visual change easier.
 
+- Inventory reconciliation uses existing individual records, preserves history on edits/archive, and stores verification progress locally on the device. Permanent deletion requires explicit confirmation and is blocked for last siblings and batches with harvest history. Never delete parent records automatically.
+
 ## 6. Required change workflow
 
 Before changing code:
