@@ -1,9 +1,6 @@
-/* Consistent per-container inventory indicators on every dashboard view.
-   Uses the same on-device inventory state as the reconciliation page.
-   Does not modify Supabase records. */
+/* Consistent per-container indicators from the shared Supabase snapshot. */
 (()=>{'use strict';
- const STORAGE='gf-inventory-check';
- const statusFor=id=>{try{return JSON.parse(localStorage.getItem(STORAGE)||'{}')[id]||''}catch{return ''}};
+ const statusFor=id=>(window.GF?.store?.current?.containers||[]).find(x=>String(x.itemId)===String(id))?.inventory_verification||'unverified';
  function indicator(status){
    const el=document.createElement('span');
    el.className=status==='verified'?'inventory-verified-dot':'gf-inventory-flag';
@@ -34,5 +31,5 @@
  const observer=new MutationObserver(schedule);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{refresh();observer.observe(document.body,{childList:true,subtree:true})});
  else{refresh();observer.observe(document.body,{childList:true,subtree:true})}
- window.addEventListener('storage',e=>{if(e.key===STORAGE)refresh()});
+
 })();
