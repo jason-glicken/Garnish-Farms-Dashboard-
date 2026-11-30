@@ -13,3 +13,6 @@ Validation:
 - JavaScript syntax check passed for gf3-app.js.
 - ZIP integrity test passed.
 - This is a local ZIP deliverable; GitHub and the live site were not updated.
+
+
+Header total-count correction (2026-11-30): Header KPI counts (batches, jars, bags, fruiting), cloud-synced batch count, and Total Farm Yield now always use whole-farm data, even while a strain filter is selected. The strain filter continues to scope page content and retain its selected-state styling.
