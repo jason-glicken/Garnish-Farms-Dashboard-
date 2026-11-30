@@ -19,7 +19,7 @@ function header(data){
  <div class="kpis">${kpis.map(([n,icon,v,p])=>`<a class="kpi ${page===p?'active':''}" href="${href(p)}" aria-current="${page===p?'page':'false'}"><span>${n}</span><strong>${icon?`<i class="kpi-icon" aria-hidden="true">${icon}</i>`:''}<b>${v}</b></strong></a>`).join('')}</div>
  <div class="actions-row"><a class="btn" href="${href('new-batch')}">+ New Batch</a><a class="btn harvest-btn" href="${href('harvest')}">Harvest</a><a class="yield-pill" href="${href('yield')}">Total Farm Yield<strong>${yieldLbs.toFixed(1)} lbs</strong></a></div>
  <nav class="strain-nav" aria-label="Filter by strain"><a class="strain-filter-all ${selected?'':'active'}" href="${filterHref('')}">All strains</a>
- ${strains.map(([s,c,b])=>`<a class="${selected===s?'active':''}" data-strain-index="${strains.findIndex(x=>x[0]===s)}" style="--strain-color:${c};--strain-bg:${b}" href="${filterHref(s)}" aria-pressed="${selected===s}">${esc(s)}</a>`).join('')}</nav></header>`;
+ ${strains.map(([s,c,b])=>`<a class="${selected===s?'active':''}" style="--strain-color:${c};--strain-bg:${b}" href="${filterHref(s)}" aria-pressed="${selected===s}">${esc(s)}</a>`).join('')}</nav></header>`;
 }
 function title(t,sub=''){if(t==='Upcoming Tasks')sub='Scheduled care actions for individual containers';return `<div class="page-title"><div><h2>${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div></div>`}
 function expectedHarvest(x,l){
@@ -93,5 +93,5 @@ document.addEventListener('submit',async e=>{
  if(!record){alert('This individual container could not be loaded.');return}
  await saveShake(record,form.elements.shake_date.value,form.querySelector('button[type="submit"]'));
 });
-window.GFUI={esc,href,strains,strainStyle,header,title,timeline,card,cards,panel};
+window.GFUI={esc,href,strains,strainStyle,strainColor:name=>(strainMeta[name]||{color:"#64748b"}).color,header,title,timeline,card,cards,panel};
 })();
