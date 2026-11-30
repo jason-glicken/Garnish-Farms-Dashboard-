@@ -11,19 +11,43 @@ const strainColors={"Blue Oyster":"#3b82f6","Lion's Mane":"#64748b","Shiitake":"
 function donut(rows){const groups=P.groupByStrain(rows),total=groups.reduce((n,[,r])=>n+r.length,0);let cursor=0;const stops=groups.map(([s,r])=>{const a=cursor/Math.max(1,total)*100,b=(cursor+r.length)/Math.max(1,total)*100;cursor+=r.length;return `${strainColors[s]||'#94a3b8'} ${a}% ${b}%`}).join(',');return `<div class="mix-layout"><div class="donut-chart" role="img" aria-label="Current active production mix by strain" style="--donut-stops:${stops||'#e5e7eb 0 100%'}"><span>${total}<small>active</small></span></div><div class="mix-legend">${groups.map(([s,r])=>`<div><i style="--legend-color:${strainColors[s]||'#94a3b8'}"></i><span>${esc(s)}</span><b>${r.length}</b></div>`).join('')}</div></div>`}
 function strainInventory(rows){return `<div class="table-wrap"><table class="strain-table"><thead><tr><th>Strain</th><th>Stage Breakdown</th><th>Active</th></tr></thead><tbody>${P.groupByStrain(rows).map(([s,rs])=>{const a=rs.filter(P.active),g=a.filter(x=>P.stage(x)==='Grain Spawn').length,b=a.filter(x=>P.stage(x)==='Bulk Substrate').length,f=a.filter(x=>P.stage(x)==='Fruiting').length;return `<tr><td><a href="${U.href('strain',{strain:s})}"><b>${esc(s)}</b></a><small>${esc(scientific[s]||'')}</small></td><td><span>🫙 ${g}</span><span>🟫 ${b}</span><span>🍄 ${f}</span></td><td><b>${a.length}</b></td></tr>`}).join('')}</tbody></table></div>`}
 function home(d){
- const rows=active(d),tasks=P.tasks(rows),recentHarvests=[...(d.harvests||[])].sort((a,b)=>String(b.harvest_date||'').localeCompare(String(a.harvest_date||''))),cultures=[...(d.cultures||[])].sort((a,b)=>String(b.date||b.created_at||'').localeCompare(String(a.date||a.created_at||''))),parents=[...(d.parents||[])].sort((a,b)=>String(b.date||b.created_at||'').localeCompare(String(a.date||a.created_at||'')));
- const taskRows=tasks.slice(0,8).map(t=>`<a class="task-row" href="${U.href('container',{id:t.item.itemId||'legacy-'+t.item.parentId})}"><span><b>${esc(P.unitLabel(t.item))} · ${esc(t.item.strain)}</b><small>${esc(t.action)} · ${t.elapsed??'—'} / ${t.limit} days</small></span><strong>${t.overdue?'Overdue':P.fmt(t.due)}</strong></a>`).join('')||'<p class="muted">No upcoming care tasks.</p>';
- const harvestRows=recentHarvests.slice(0,8);
- const cultureRows=cultures.slice(0,8).map(c=>`<article class="culture-row"><div><b>${esc(c.culture_id||'Culture')}</b><small>${esc(c.strain||'Unknown strain')} · ${P.fmt(c.date||c.created_at)}</small></div><span class="badge">${esc(c.status||'Unspecified')}</span>${c.notes?`<p>${esc(c.notes)}</p>`:''}</article>`).join('')||'<p class="muted">No liquid culture records yet.</p>';
- const batchRows=parents.slice(0,10).map(p=>{const units=d.containers.filter(x=>String(x.parentId)===String(p.id));return `<details class="batch-group"><summary><b>${esc(p.batch_id||'Batch')}</b><span>${esc(p.strain||'Unknown')} · ${units.length||Number(p.quantity)||1} containers · ${esc(p.stage||'Grain Spawn')}</span></summary><div class="batch-log-details"><small>Started ${P.fmt(p.date||p.created_at)}</small>${units.length?U.cards(units):`<p class="muted">Legacy batch · ${Number(p.quantity)||1} planned containers</p>`}<a href="${U.href('batch',{id:p.id})}">Open batch details →</a></div></details>`}).join('')||'<p class="muted">No batches recorded.</p>';
- return U.title('Production at a Glance',`${rows.length} active containers across ${d.parents.length} parent batches`)
- +U.panel('Strain Breakdown · Current Production Mix',donut(rows))
- +U.panel('Strain Summary & Inventory',strainInventory(rows))
- +U.panel('Production Pipeline',`<div class="home-pipeline-summary"><span><b>${rows.length}</b> active containers</span><span><b>${tasks.length}</b> care tasks</span><a href="${U.href('upcoming')}">All upcoming tasks →</a></div><div class="home-task-list">${taskRows}</div>`,'Next actions across the farm')
- +U.panel('Production Calendar',calendarBody(rows),'Current month · select a record to open its card')
- +U.panel('Harvests & Flush History',harvestTable(harvestRows),'Most recent 8 harvest records')
- +U.panel('Liquid Culture',`<div class="culture-list">${cultureRows}</div><p class="home-module-link"><a href="${U.href('cultures')}">Manage liquid cultures →</a></p>` ,`${cultures.length} culture records`)
- +U.panel('Batches Log',`${batchRows}<p class="home-module-link"><a href="${U.href('batches')}">View all batches →</a></p>`,`${d.parents.length} parent batches · showing latest 10`);
+ const rows=active(d),counts=P.counts(rows),parents=[...(d.parents||[])].sort((a,b)=>String(b.date||b.created_at||'').slice(0,10).localeCompare(String(a.date||a.created_at||'').slice(0,10)));
+ const stageCards=[
+  {label:'Jars',count:counts.jars,icon:'🫙',page:'jars',hint:'Grain spawn'},
+  {label:'Bags',count:counts.bags,icon:'🟫',page:'bags',hint:'Bulk substrate'},
+  {label:'Fruiting',count:counts.fruiting,icon:'🍄',page:'fruiting',hint:'In fruiting'}
+ ];
+ const top=`<div class="home-stage-cards">${stageCards.map(x=>`<a class="home-stage-card" href="${U.href(x.page)}"><span class="home-stage-icon">${x.icon}</span><span class="home-stage-copy"><b>${x.count}</b><small>${x.label}</small></span></a>`).join('')}</div>`;
+ const dateGroups=new Map();
+ parents.forEach(p=>{const date=String(p.date||p.created_at||'').slice(0,10)||'undated';if(!dateGroups.has(date))dateGroups.set(date,[]);dateGroups.get(date).push(p)});
+ const groups=[...dateGroups.entries()].map(([date,batches])=>{
+  const units=batches.flatMap(p=>rows.filter(x=>String(x.parentId)===String(p.id)));
+  const activeUnits=units.filter(P.active);
+  const jarCount=activeUnits.filter(x=>/jar/i.test(x.container||'')||(!x.container&&P.stage(x)==='Grain Spawn')).length;
+  const bagCount=activeUnits.filter(x=>/bag|block/i.test(x.container||'')||(!x.container&&P.stage(x)==='Bulk Substrate')).length;
+  const fruitCount=activeUnits.filter(x=>P.stage(x)==='Fruiting').length;
+  const expected=activeUnits.map(x=>{const l=P.lifecycle(x,settings),i=P.stages.indexOf(P.stage(x));if(i<0)return null;const from=P.stageStart(x,P.stage(x))||P.start(x)||P.today(),elapsed=Math.max(0,P.diff(from)||0),remaining=Math.max(0,Number(l.targets[P.stage(x)]||0)-elapsed)+P.stages.slice(i+1).reduce((n,s)=>n+Number(l.targets[s]||0),0);return P.add(P.today(),remaining)}).filter(Boolean).sort();
+  const harvest=expected.length?P.fmt(expected[Math.floor((expected.length-1)/2)]):'—';
+  const taskList=P.tasks(activeUnits),attention=taskList.filter(t=>t.overdue||t.approaching||String(t.due||'')<=P.today()).length;
+  const titleDate=date==='undated'?'Undated':P.fmt(date);
+  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span></summary>`;
+  const batchDetails=batches.map(p=>{
+   const batchUnits=rows.filter(x=>String(x.parentId)===String(p.id));
+   const entries=batchUnits.map(x=>{
+    const stage=P.stage(x),icon=stage==='Grain Spawn'?'🫙':stage==='Bulk Substrate'?'🟫':stage==='Fruiting'?'🍄':'✓';
+    const life=P.lifecycle(x,settings),first=P.stageStart(x,'Grain Spawn')||P.iso(x.date)||P.iso(x.created_at)||P.today(),elapsed=Math.max(0,P.diff(first)||0),total=Math.max(1,life.totalTarget,elapsed+1),pct=n=>Math.max(0,Math.min(100,n/total*100));
+    const colors={'Grain Spawn':'#16a34a','Bulk Substrate':'#d97706','Fruiting':'#3b82f6'};
+    const segments=P.stages.map(s=>{const from=P.stageStart(x,s);if(!from)return '';const begin=Math.max(0,P.diff(first,from)||0),next=P.stages.slice(P.stages.indexOf(s)+1).map(n=>P.stageStart(x,n)).find(Boolean),finish=next?Math.max(begin,P.diff(first,next)||begin):(P.active(x)||stage==='Harvested'?elapsed:begin);if(finish<=begin)return '';return `<i style="left:${pct(begin)}%;width:${Math.max(.5,pct(finish)-pct(begin))}%;background:${colors[s]}"></i>`}).join('');
+    const currentStart=P.stageStart(x,stage)||P.start(x),stageDays=Math.max(0,P.diff(currentStart)||0),stageTarget=life.targets[stage]||14,progress=Math.min(100,stageDays/stageTarget*100),attention=taskList.filter(t=>String(t.item.itemId)===String(x.itemId)&&(t.overdue||t.approaching||String(t.due||'')<=P.today())).length;
+    return `<a class="home-container-row" href="${U.href('container',{id:x.itemId||'legacy-'+x.parentId})}"><span class="home-container-icon">${icon}</span><span class="home-container-main"><span class="home-container-heading"><b>${esc(P.unitLabel(x))}</b><small>${esc(x.strain||'Unknown strain')}</small></span><span class="home-actual-line" aria-label="Actual production timeline"><i class="home-actual-track"></i><span class="home-actual-segments">${segments}</span><i class="home-actual-marker" style="left:${pct(elapsed)}%"></i></span><span class="home-container-foot"><small>${esc(stage)} · Day ${stageDays} of ${stageTarget}</small><span class="home-stage-progress"><i style="width:${progress}%"></i></span></span></span><span class="home-container-alert">${attention?`<b title="Attention needed">! ${attention}</b>`:`<small>›</small>`}</span></a>`;
+   }).join('');
+   return `<div class="home-parent-group"><div class="home-parent-heading"><b>${esc(p.batch_id||'Batch')}</b><span>${esc(p.strain||'Unknown strain')} · ${batchUnits.length||Number(p.quantity)||1} container${(batchUnits.length||Number(p.quantity)||1)===1?'':'s'}</span></div>${entries||`<p class="muted home-legacy-note">No individual container records · ${Number(p.quantity)||1} planned containers · <a href="${U.href('batch',{id:p.id})}">Batch details</a></p>`}</div>`;
+  }).join('');
+  return `<details class="home-batch-card"><summary class="home-batch-summary">${summary.replace(/^<summary class="home-batch-summary">|<\/summary>$/g,'')}</summary><div class="home-batch-expanded">${batchDetails}</div></details>`;
+ }).join('')||'<div class="empty">No production batches yet.</div>';
+ return U.title('Production at a Glance',`${rows.length} active containers · ${parents.length} batches`)
+  +top
+  +`<section class="home-batches-section"><div class="home-batches-heading"><h3>Production batches</h3><span>Newest first · tap a date to expand</span></div>${groups}</section>`;
 }
 function strainPage(d){
 if(!strain)return home(d);

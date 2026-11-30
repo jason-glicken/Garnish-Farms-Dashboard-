@@ -2,7 +2,7 @@
 const P=window.GFProduction,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strains=[['Blue Oyster','#2458bd','#eef4ff'],["Lion's Mane",'#59616d','#f1f3f6'],['Shiitake','#7139b8','#f5efff'],['Maitake','#286744','#edf8f1'],['Pink Oyster','#b92b68','#fff0f6'],['Chestnut','#79513b','#faf2ed'],['Golden Teacher','#916719','#fff8e7'],['Pioppino','#80603d','#f7f1e8'],['Reishi','#9a3412','#fff2e9']];
 const strainMeta=Object.fromEntries(strains.map(([name,color,bg])=>[name,{color,bg}]));
-const href=(page,params={})=>{const u=new URL('index.html',location.href),current=new URLSearchParams(location.search);u.searchParams.set('page',page);const chosen=params.strain||current.get('filter')||(current.get('page')==='strain'?current.get('strain'):'');if(chosen)u.searchParams.set('filter',chosen);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
+const href=(page,params={})=>{const u=new URL('index.html',location.href),current=new URLSearchParams(location.search);u.searchParams.set('page',page);const chosen=page==='home'?'':(params.strain||current.get('filter')||(current.get('page')==='strain'?current.get('strain'):''));if(chosen)u.searchParams.set('filter',chosen);else u.searchParams.delete('filter');if(page==='home')u.searchParams.delete('strain');Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
 function header(data){
  const current=new URLSearchParams(location.search),page=current.get('page')||'home';
  const selected=page==='strain'?(current.get('strain')||''):(current.get('filter')||''),activeStrain=selected,activeMeta=strainMeta[activeStrain];
