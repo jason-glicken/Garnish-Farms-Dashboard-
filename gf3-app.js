@@ -31,7 +31,10 @@ function home(d){
   const units=batches.flatMap(p=>(d.containers||rows).filter(x=>String(x.parentId)===String(p.id)));
   const activeUnits=units.filter(P.active);
   const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄']];
-  const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;return `<span class="home-batch-stage ${count?'is-active':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
+  const stageRanks=units.map(x=>P.stage(x)==='Harvested'?2:P.stages.indexOf(P.stage(x))).filter(n=>n>=0);
+  const furthestStage=stageRanks.length?Math.max(...stageRanks):-1;
+  const stageProgress=furthestStage<1?0:furthestStage===1?50:100;
+  const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;const current=index===furthestStage;return `<span class="home-batch-stage ${count?'is-active':''} ${current?'is-current':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
   const jarCount=activeUnits.filter(x=>/jar/i.test(x.container||'')||(!x.container&&P.stage(x)==='Grain Spawn')).length;
   const bagCount=activeUnits.filter(x=>/bag|block/i.test(x.container||'')||(!x.container&&P.stage(x)==='Bulk Substrate')).length;
   const fruitCount=activeUnits.filter(x=>P.stage(x)==='Fruiting').length;
@@ -39,7 +42,9 @@ function home(d){
   const harvest=expected.length?P.fmt(expected[Math.floor((expected.length-1)/2)]):'—';
   const taskList=P.tasks(activeUnits),attention=taskList.filter(t=>t.overdue||t.approaching||String(t.due||'')<=P.today()).length;
   const titleDate=date==='undated'?'Undated':P.fmt(date);
-  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" aria-label="Batch stage breakdown">${stageTrack}</div></summary>`;
+  const strainCodes={ 'Blue Oyster':'BO','Blue Oyster Mushroom':'BO','Lion\'s Mane':'LM','Lions Mane':'LM','Shiitake':'SH','Maitake':'MA','Pink Oyster':'PO','Chestnut':'CH','Pioppino':'PI','Reishi':'RE','Yellow Oyster':'YO','Golden Oyster':'GO' };
+  const strainAbbreviations=[...new Set(batches.map(p=>{const name=String(p.strain||'').trim();return strainCodes[name]||name.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)}).filter(Boolean))].join(', ');
+  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${strainAbbreviations?`${strainAbbreviations} · `:''}${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" style="--stage-progress:${stageProgress}%" aria-label="Batch stage breakdown">${stageTrack}</div></summary>`;
   const batchDetails=batches.map(p=>{
    const batchUnits=rows.filter(x=>String(x.parentId)===String(p.id));
    const entries=batchUnits.map(x=>{
