@@ -57,7 +57,8 @@ If code is moved or these responsibilities change, update this table in the same
 - Individual page renderers may choose semantic content and reusable component classes, but must not make their own visual design choices.
 - Do not add inline style declarations for layout, spacing, typography, colors, backgrounds, borders, radii, shadows, or sizing.
 - Narrow exception: data-driven CSS custom properties may be emitted inline when the value genuinely varies by record or data visualization (for example, a chart segment color or measured bar position/width). The visual rule itself must remain in `gf3-styles.css`.
-- Strain-specific colors are permitted as data tokens, not as page-specific design rules.
+- Strain-specific colors are permitted as data tokens, not as page-specific design rules. The shared ribbon uses solid canonical strain colors with white text; selected state uses an inset ring without changing dimensions. Default cards use white backgrounds, subtle shadows and no full perimeter outline; strain cards retain only the colored left accent.
+- Update local CSS and JavaScript asset version parameters in `index.html` with each release to prevent stale cached assets.
 - Do not add new CSS sidecars, cache-busting patch files, or repeated override blocks to solve a styling issue. Edit the canonical rule and remove obsolete/conflicting declarations.
 - Avoid broad `!important` overrides. Use a clear cascade and one canonical rule per component/state/breakpoint.
 - Keep header dimensions and styles independent of route and page content.
