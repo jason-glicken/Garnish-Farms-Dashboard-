@@ -11,7 +11,7 @@ function normalizeSnapshot(parents,items,harvests,cultures){
  for(const item of items){const k=String(item.batch_id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item)}
  const containers=[];
  for(const item of items){const p=parentById.get(String(item.batch_id))||{},siblings=groups.get(String(item.batch_id))||[item];
-  containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:siblings.findIndex(x=>x.id===item.id)+1,unitTotal:siblings.length,isLegacy:false})}
+  containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:Number(String(item.container_id||'').match(/-(\d+)$/)?.[1])||siblings.findIndex(x=>x.id===item.id)+1,unitTotal:Math.max(Number(p.quantity)||0,siblings.length),activeUnitTotal:siblings.filter(v=>window.GFProduction.active(v)).length,isLegacy:false})}
  for(const p of parents){if(!groups.has(String(p.id))){const n=Math.max(1,Number(p.quantity)||1);for(let i=1;i<=n;i++)containers.push({...p,recordType:'legacy',itemId:null,parentId:p.id,parentBatchId:p.batch_id,parentLabel:p.batch_id,container_id:n>1?`${p.batch_id}-${i}`:p.batch_id,unitIndex:i,unitTotal:n,isLegacy:true})}}
  return {parents,items,containers,harvests,cultures,loadedAt:new Date().toISOString()};
 }
