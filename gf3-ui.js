@@ -70,10 +70,6 @@ function cards(rows){return rows.length?`<div class="records">${rows.map(card).j
 function panel(t,body,sub=''){
  if(t==='Batch information')return '';
  if(t==='Individual containers')return `<div class="batch-item-cards">${body}</div>`;
- if(t==='Production at a glance'&&body.includes('stage-breakdown')){
-  const tiles=[...body.matchAll(/<div>([\s\S]*?)<\/div>/g)].map(m=>m[1]),q=new URLSearchParams(location.search),active=q.get('page')==='strain'?(q.get('strain')||''):(q.get('filter')||''),meta=strainMeta[active],themed=meta?` strain-themed" style="--strain-color:${meta.color};--strain-bg:${meta.bg}`:'';
-  if(tiles.length>=3)return `<section class="production-summary${themed}"><div class="section-title"><h3>${t}</h3>${sub?`<span class="muted">${sub}</span>`:''}</div><div class="production-summary-grid">${tiles.slice(0,3).map((tile,i)=>`<div class="production-stat production-stat-${i+1}">${tile}</div>`).join('')}</div></section>`;
- }
  return `<section class="panel"><div class="section-title"><h3>${t}</h3>${sub?`<span class="muted">${sub}</span>`:''}</div>${body}</section>`;
 }
 async function saveShake(record,dateValue,button){
