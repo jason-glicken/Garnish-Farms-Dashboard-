@@ -98,7 +98,31 @@ function settingsPage(){const d={...P.defaults,...settings};return form('Setting
 function render(d){U.header(d);const allRows=d.containers,rows=filterStrain?allRows.filter(x=>x.strain===filterStrain):allRows,visibleParents=filterStrain?d.parents.filter(p=>p.strain===filterStrain):d.parents,visibleHarvests=filterStrain?d.harvests.filter(h=>h.strain===filterStrain):d.harvests;switch(page){
 case'home':return home({...d,containers:rows,parents:visibleParents,harvests:visibleHarvests});
 case'strain':return strainPage(d);
-case'batches':return U.title('All Batches & Containers',`${visibleParents.length} parent batches · ${rows.length} container records`)+U.panel('Parent batch inventory',visibleParents.map(p=>{const units=rows.filter(x=>String(x.parentId)===String(p.id));return `<details class="batch-group"><summary><b>${esc(p.batch_id)}</b><span>${esc(p.strain)} · ${units.length||p.quantity} containers · ${esc(p.stage)}</span></summary>${units.length?U.cards(units):`<p class="muted">Legacy batch · no individual container records yet. <a href="${U.href('batch',{id:p.id})}">Open batch</a></p>`}</details>`}).join(''));
+case'batches':{
+ const sortedParents=[...visibleParents].sort((a,b)=>String(b.date||b.created_at||'').slice(0,10).localeCompare(String(a.date||a.created_at||'').slice(0,10)));
+ const dateGroups=new Map();
+ sortedParents.forEach(p=>{const key=String(p.date||p.created_at||'').slice(0,10)||'undated';if(!dateGroups.has(key))dateGroups.set(key,[]);dateGroups.get(key).push(p)});
+ const sections=[...dateGroups.entries()].map(([dateKey,batches])=>{
+  const heading=dateKey==='undated'?'Undated batches':new Date(dateKey+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const cards=batches.map(p=>{
+   const units=rows.filter(x=>String(x.parentId)===String(p.id));
+   const quantity=units.length||Number(p.quantity)||1;
+   const stageOrder=['Grain Spawn','Bulk Substrate','Fruiting','Harvested'];
+   const stageCounts=stageOrder.map(name=>({name,count:units.filter(x=>P.stage(x)===name).length})).filter(x=>x.count);
+   const stageSummary=stageCounts.length?stageCounts.map(x=>`${x.count} ${x.name}`).join(' · '):(p.stage||'Stage not recorded');
+   const tasks=P.tasks(units),today=P.today();
+   const alerts=tasks.filter(t=>t.overdue||(t.approaching)||String(t.due||'')<=today);
+   const alertText=alerts.length?`${alerts.length} attention item${alerts.length===1?'':'s'}`:'No outstanding alerts';
+   const harvestDates=units.filter(P.active).map(x=>P.lifecycle(x,settings).forecast[2]?.end).filter(Boolean).sort();
+   const expectedHarvest=harvestDates.length?P.fmt(harvestDates[Math.floor((harvestDates.length-1)/2)]):'—';
+   const summary=`<div class="batch-log-details"><div class="record-meta">Started ${P.fmt(p.date||p.created_at)} · Expected harvest ${expectedHarvest}</div><div class="record-meta">${esc(stageSummary)} · ${quantity} container${quantity===1?'':'s'} · ${esc(alertText)}</div></div>`;
+   const detail=units.length?U.cards(units):`<p class="muted">Legacy batch · ${quantity} planned containers, but no individual container records are available. <a href="${U.href('batch',{id:p.id})}">Open batch details</a></p>`;
+   return `<details class="batch-group" open><summary><b>${esc(p.batch_id||'Batch')} · ${esc(p.strain||'Unknown strain')}</b><span>${quantity} container${quantity===1?'':'s'} · ${esc(stageSummary)}</span></summary>${summary}<div class="batch-log-details">${detail}</div></details>`;
+  }).join('');
+  return U.panel(heading,cards,`${batches.length} batch${batches.length===1?'':'es'}`);
+ }).join('');
+ return U.title('All Batches',`${visibleParents.length} parent batches · ${rows.length} container records`)+sections;
+}
 case'jars':return U.title('Jars / Grain Spawn',`${rows.filter(x=>P.active(x)&&(/jar/i.test(x.container||'')||P.stage(x)==='Grain Spawn')).length} active records`)+U.cards(rows.filter(x=>P.active(x)&&(/jar/i.test(x.container||'')||P.stage(x)==='Grain Spawn')));
 case'bags':return U.title('Bags / Bulk Substrate',`${rows.filter(x=>P.active(x)&&(/bag|block/i.test(x.container||'')||P.stage(x)==='Bulk Substrate')).length} active records`)+U.cards(rows.filter(x=>P.active(x)&&(/bag|block/i.test(x.container||'')||P.stage(x)==='Bulk Substrate')));
 case'fruiting':return U.title('Fruiting',`${rows.filter(x=>P.active(x)&&P.stage(x)==='Fruiting').length} active records`)+U.cards(rows.filter(x=>P.active(x)&&P.stage(x)==='Fruiting'));
