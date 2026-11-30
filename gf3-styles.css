@@ -154,7 +154,6 @@ th { color:var(--green); font-size:12px; }
 .calendar-task { margin-top:6px; padding:9px 10px; border-radius:9px; background:#fff; }
 .calendar-task small { font-size:11px; }
 .calendar-task strong { font-size:11px; }
-.focus-record { outline:3px solid #8ebd82; box-shadow:0 0 0 6px #dff0da; }
 .login-page { display:grid; min-height:100vh; place-items:center; padding:18px; }
 .login-card { display:grid; width:min(100%,420px); gap:14px; padding:25px; border:1px solid var(--line); border-radius:18px; background:#fff; }
 .login-card h1 { margin:0; color:var(--green); }
@@ -216,7 +215,7 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
 .shake-date-label-row { height:13px; }
 .shake-date-label-row { position:relative; height:14px; margin-top:1px; overflow:visible; }
 .shake-date-label { position:absolute; left:clamp(25px,var(--marker),calc(100% - 25px)); transform:translateX(-50%); color:#59645b; font-size:8px; line-height:1; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.timeline-baseline-note { margin-top:3px; color:var(--muted); font-size:9px; text-align:right; }
+.timeline-baseline-note { margin-top:9px; color:var(--muted); font-size:11px; text-align:left; }
 .expected-harvest-note { margin-top:5px; color:var(--green); font-size:11px; font-weight:750; text-align:right; }
 .record-kind { color:var(--muted); }
 .panel > * { min-width:0; }
