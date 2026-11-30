@@ -59,7 +59,7 @@ function timeline(x){
  </div>`;
 }
 function card(x){
- let verified=false;try{verified=!!x.itemId&&JSON.parse(localStorage.getItem('gf-inventory-check')||'{}')[String(x.itemId)]==='verified'}catch{}
+ const verified=x.inventory_verification==='verified';
  const id=P.unitLabel(x),key=x.itemId||`legacy-${x.parentId}`,link=href('container',{id:key,...(new URLSearchParams(location.search).get('page')==='inventory'?{from:'inventory',kind:new URLSearchParams(location.search).get('kind')||'Jar',view:new URLSearchParams(location.search).get('view')||'remaining'}:{})}),st=P.stage(x),meta=strainMeta[x.strain]||{color:'#64748b',bg:'#f1f5f9'},kind=/jar/i.test(x.container||'')?'Jar':/bag/i.test(x.container||'')?'Bag':/block/i.test(x.container||'')?'Block':(x.container||'Container'),stageShort=st==='Grain Spawn'?'Grain':st==='Bulk Substrate'?'Substrate':st==='Fruiting'?'Fruiting':'Harvested';
  const promotion=!x.isLegacy&&P.active(x)?(st==='Grain Spawn'?`<button class="btn primary promote-btn" type="button" data-promote-id="${esc(key)}" data-promote-stage="Bulk Substrate">Move to Substrate</button>`:st==='Bulk Substrate'?`<button class="btn primary promote-btn" type="button" data-promote-id="${esc(key)}" data-promote-stage="Fruiting">Move to Fruiting</button>`:st==='Fruiting'?`<a class="btn primary promote-btn" href="${href('harvest',{item:key})}">Record Harvest</a>`:''):'';
  const onContainerPage=new URLSearchParams(location.search).get('page')==='container',isJar=/jar/i.test(x.container||''),actualShake=P.shakeDate(x);
