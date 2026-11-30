@@ -400,3 +400,13 @@ footer { padding:20px; color:var(--muted); font-size:12px; text-align:center; }
  .home-container-heading b{font-size:10px}
  .home-container-heading small{font-size:9px}
 }
+
+/* Homepage supporting sections use the same shared panel language as the rest of the dashboard. */
+.home-batches-section{margin-bottom:16px}
+.home-activity-list{display:grid;gap:7px}
+.home-activity-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#fbfcfa;color:var(--ink);text-decoration:none;min-width:0}
+.home-activity-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.home-activity-copy b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.home-activity-copy small{font-size:10px;color:var(--muted);line-height:1.25}
+.home-activity-row time{flex:0 0 auto;color:var(--green);font-size:10px;font-weight:700;white-space:nowrap}
+@media(max-width:520px){.home-activity-row{padding:9px}.home-activity-copy b{font-size:11px}.home-activity-row time{font-size:9px}}

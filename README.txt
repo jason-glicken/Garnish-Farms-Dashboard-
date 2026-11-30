@@ -1,18 +1,15 @@
-Garnish Farms Dashboard — Mobile Home Production Overview
+Garnish Farms Dashboard — Home Production Overview + Supporting Sections
 Date: 2026-11-30
 
-Homepage redesign:
-- Replaced the previous multi-section home dashboard with a focused production overview.
-- Added three compact, linked stage cards for active Jars, Bags, and Fruiting counts.
-- Made the homepage body a date-grouped production batch list, newest start dates first.
-- Batch cards are collapsed by default. Their summaries show the start date, batch count, jar/bag/fruiting quantities, and median expected harvest date.
-- Expanded date cards show parent batch headings and compact individual container rows.
-- Each row shows the container ID, strain, stage icon, actual-only lifecycle line, current-stage day count/progress, and an attention marker when a task is due/approaching/overdue.
-- Selecting a container row opens its existing standard detailed container page, retaining the full Actual and Targeted timelines and existing stage controls.
-- Kept styling in the shared stylesheet and added mobile-first reusable homepage classes.
-- Preserved global strain filtering and ensured both Home links clear the strain filter and return to All Strains.
+Homepage updates:
+- Kept the mobile-first, newest-first, collapsible production batch list as the main homepage body.
+- Removed the three Jars / Bags / Fruiting count cards from the homepage because those counts are already present in the global header.
+- Restored the Production Calendar directly below the batch list, including month navigation, stage-date markers, care-task counts, and selected-day task details.
+- Restored a compact Last 5 Activities section below the calendar. It combines recorded harvests, culture updates, and container stage-history events, sorted newest first, with links to the related record or page.
+- Styled the calendar and activity feed using the site's existing shared panel, border, spacing, and typography system. Added only small reusable activity-row styles to the central stylesheet.
+- Preserved global strain filtering, Home navigation behavior, and the existing container detail timelines and controls.
 
 Validation:
-- JavaScript syntax checks passed for gf3-app.js and gf3-ui.js.
+- JavaScript syntax check passed for gf3-app.js.
 - ZIP integrity test passed.
 - This is a local ZIP deliverable; GitHub and the live site were not updated.
