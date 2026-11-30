@@ -1,19 +1,31 @@
-GARNISH FARMS DASHBOARD — ALL BATCHES UPDATE
+GARNISH FARMS DASHBOARD — GLOBAL STRAIN FILTER UPDATE
 
-This ZIP contains the complete current root file set for the dashboard, with
-one local source update in gf3-app.js implementing the approved All Batches
-page design.
+This ZIP contains the complete dashboard root file set. It includes the
+previously approved All Batches layout plus a centralized, site-wide strain
+filter implementation.
 
-ALL BATCHES UPDATE
+GLOBAL STRAIN FILTER
+- The strain ribbon selection remains active while navigating between pages.
+- Selecting a strain filters production records, batches, harvest history,
+  yield totals, cultures, activities, upcoming tasks, calendar, and home view.
+- Header batch counts, inventory KPIs, and lifetime yield reflect the selected
+  strain.
+- The selected strain is preselected when opening New Batch.
+- The filter is preserved in internal navigation links and can be cleared with
+  All Strains.
+- On an individual strain detail page, the ribbon selection updates that page's
+  strain and the global filter together.
+- Settings remain farm-wide and are not hidden by the filter.
+
+ALL BATCHES
 - Groups batch cards under start-date headings, newest date first.
 - Batches started on the same date share a heading.
 - Each batch card is expanded by default.
-- Expanded batches show the existing full individual container cards, including
-their existing timeline and stage-management controls.
-- The batch summary shows container count, stage mix, start date, forecast
-harvest date, and attention-item count.
-- Reuses the existing shared U.panel, U.cards, .batch-group, and site-wide CSS.
-- No page-specific CSS or separate header was added.
+- Expanded batches show full individual container cards with existing timeline
+  and stage-management controls.
+- Summary shows container count, stage mix, start date, forecast harvest date,
+  and attention-item count.
+- Reuses shared components and existing site-wide CSS; no page-specific CSS.
 
 SOURCE
 Repository: jason-glicken/Garnish-Farms-Dashboard-
@@ -22,7 +34,7 @@ Base commit: 54bd4356f1a120dedf554b5b37ba91f727f2d59f
 Base snapshot: latest successful GitHub Pages build 46305211592 (2026-11-29)
 
 IMPORTANT
-The All Batches change is included in this ZIP only. GitHub rejected the
+These changes are included in this ZIP only. GitHub previously rejected the
 attempted direct write with HTTP 403, so this package has not been pushed to
 GitHub and the live site is not changed by this ZIP alone.
 
@@ -34,7 +46,7 @@ Included files:
 - gf3-styles.css
 - gf3-data.js
 - gf3-production.js
-- gf3-ui.js
-- gf3-app.js (updated)
+- gf3-ui.js (updated: centralized persistent strain filter and scoped KPIs)
+- gf3-app.js (updated: apply global filter across page data and new-batch form)
 - gf3-v69-list-separation.js
 - gf3-v71-timeline-groups.js

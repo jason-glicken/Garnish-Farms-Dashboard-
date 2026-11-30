@@ -2,18 +2,18 @@
 const P=window.GFProduction,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strains=[['Blue Oyster','#2458bd','#eef4ff'],["Lion's Mane",'#59616d','#f1f3f6'],['Shiitake','#7139b8','#f5efff'],['Maitake','#286744','#edf8f1'],['Pink Oyster','#b92b68','#fff0f6'],['Chestnut','#79513b','#faf2ed'],['Golden Teacher','#916719','#fff8e7'],['Pioppino','#80603d','#f7f1e8'],['Reishi','#9a3412','#fff2e9']];
 const strainMeta=Object.fromEntries(strains.map(([name,color,bg])=>[name,{color,bg}]));
-const href=(page,params={})=>{const u=new URL('index.html',location.href);u.searchParams.set('page',page);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
+const href=(page,params={})=>{const u=new URL('index.html',location.href),current=new URLSearchParams(location.search);u.searchParams.set('page',page);const chosen=params.strain||current.get('filter')||(current.get('page')==='strain'?current.get('strain'):'');if(chosen)u.searchParams.set('filter',chosen);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));return u.pathname.split('/').pop()+u.search};
 function header(data){
  const current=new URLSearchParams(location.search),page=current.get('page')||'home';
- const selected=page==='strain'?(current.get('strain')||''):(current.get('filter')||''),activeStrain=page==='strain'?selected:(current.get('filter')||''),activeMeta=strainMeta[activeStrain];
+ const selected=page==='strain'?(current.get('strain')||''):(current.get('filter')||''),activeStrain=selected,activeMeta=strainMeta[activeStrain];
  if(activeMeta){document.documentElement.style.setProperty('--active-strain-color',activeMeta.color);document.documentElement.style.setProperty('--active-strain-bg',activeMeta.bg);document.documentElement.dataset.activeStrain=activeStrain}
  else{document.documentElement.style.removeProperty('--active-strain-color');document.documentElement.style.removeProperty('--active-strain-bg');delete document.documentElement.dataset.activeStrain}
- const rows=data.containers.filter(P.active),c=P.counts(rows),yieldLbs=data.harvests.reduce((n,h)=>n+Number(h.weight_lbs||0),0);
- const filterHref=name=>{if(page==='strain'){if(!name)return href('home');return href('strain',{strain:name})}const q=new URLSearchParams(location.search);if(name)q.set('filter',name);else q.delete('filter');return 'index.html?'+q.toString()};
+ const scopedContainers=selected?data.containers.filter(x=>x.strain===selected):data.containers,scopedParents=selected?data.parents.filter(x=>x.strain===selected):data.parents,scopedHarvests=selected?data.harvests.filter(x=>x.strain===selected):data.harvests;const rows=scopedContainers.filter(P.active),c=P.counts(rows),yieldLbs=scopedHarvests.reduce((n,h)=>n+Number(h.weight_lbs||0),0);
+ const filterHref=name=>{const q=new URLSearchParams(location.search);if(page==='strain'){if(name){q.set('strain',name);q.set('filter',name)}else{q.delete('strain');q.delete('filter');q.set('page','home')}}else if(name)q.set('filter',name);else q.delete('filter');return 'index.html?'+q.toString()};
  const host=document.querySelector('#gf-header');if(!host)return;
  const kpis=[['BATCHES','',c.batches,'batches'],['JARS','🫙',c.jars,'jars'],['BAGS','🟫',c.bags,'bags'],['FRUITING','🍄',c.fruiting,'fruiting']];
  host.innerHTML=`<header class="site-header">
- <div class="brand-row"><div class="brand"><a class="brand-home-link" href="${href('home')}" aria-label="Garnish Farms home"><h1>Garnish Farms – Mushrooms</h1></a><div class="sync"><i class="dot"></i><span>Cloud Synced · ${data.parents.length} batches</span></div></div>
+ <div class="brand-row"><div class="brand"><a class="brand-home-link" href="${href('home')}" aria-label="Garnish Farms home"><h1>Garnish Farms – Mushrooms</h1></a><div class="sync"><i class="dot"></i><span>Cloud Synced · ${scopedParents.length} batches</span></div></div>
  <div class="head-actions"><a class="btn outline" href="${href('settings')}">Settings</a><a class="btn" href="${href('home')}">Home</a></div></div>
  <div class="kpis">${kpis.map(([n,icon,v,p])=>`<a class="kpi ${page===p?'active':''}" href="${href(p)}" aria-current="${page===p?'page':'false'}"><span>${n}</span><strong>${icon?`<i class="kpi-icon" aria-hidden="true">${icon}</i>`:''}<b>${v}</b></strong></a>`).join('')}</div>
  <div class="actions-row"><a class="btn" href="${href('new-batch')}">+ New Batch</a><a class="btn harvest-btn" href="${href('harvest')}">Harvest</a><a class="yield-pill" href="${href('yield')}">Total Farm Yield<strong>${yieldLbs.toFixed(1)} lbs</strong></a></div>
