@@ -8,7 +8,7 @@ const inactive=new Set(['harvested','contaminated','discarded','archived','unres
 const iso=d=>{if(!d)return null;const x=String(d).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?x:null};
 const date=d=>{const s=iso(d);return s?new Date(s+'T12:00:00'):null};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const fmt=d=>{const x=date(d);return x?x.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'2-digit'}):'—'};
+const fmt=d=>{const x=date(d);return x?x.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):'—'};
 const add=(d,n)=>{const x=date(d);if(!x)return null;x.setDate(x.getDate()+Number(n||0));return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const diff=(a,b=today())=>{const x=date(a),y=date(b);return x&&y?Math.floor((y-x)/86400000):null};
 const stage=x=>{let s=String(x?.stage||'Grain Spawn').toLowerCase();if(s.includes('harvest'))return 'Harvested';if(s.includes('fruit'))return 'Fruiting';if(s.includes('bulk')||s.includes('substrate')||s.includes('bag'))return 'Bulk Substrate';return 'Grain Spawn'};
