@@ -62,6 +62,9 @@ If code is moved or these responsibilities change, update this table in the same
 - Avoid broad `!important` overrides. Use a clear cascade and one canonical rule per component/state/breakpoint.
 - Keep header dimensions and styles independent of route and page content.
 
+- Use the canonical strain palette from `gf3-ui.js` for record/list accents and strain badges; keep stage colors separate for timelines. Mixed-strain date groups use individual strain badges, not a misleading single strain color.
+- Recent Activity groups container events by exact record and calendar date, shows the five latest groups with newest events first, and preserves underlying history. Include inactive/harvested container history; retain harvest and culture entries.
+
 ## 5. Product behavior and preserved capabilities
 
 Unless the user explicitly requests a change, preserve:
