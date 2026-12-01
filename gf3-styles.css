@@ -439,3 +439,9 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 
 .home-stage-section + .home-stage-section { margin-top: 20px; }
 .home-stage-section > .home-batches-heading { margin-bottom: 8px; }
+
+/* Home overview: moving schedule marker; stage circles still indicate recorded status. */
+.home-batch-stage-track .home-time-marker{position:absolute;z-index:3;top:5px;transform:translateX(-50%);width:17px;height:17px;border-radius:50%;background:#286b35;border:3px solid #fff;box-shadow:0 0 0 2px #286b35;pointer-events:auto}
+.home-batch-stage-track .home-time-marker.is-overdue{background:#b7791f;box-shadow:0 0 0 2px #b7791f}
+.home-batch-stage.is-current:before{width:9px;height:9px;top:4px;border:2px solid #dfe5df;background:#fff;box-shadow:none}
+@media(max-width:520px){.home-batch-stage-track .home-time-marker{top:4px;width:16px;height:16px}.home-batch-stage.is-current:before{top:3px;width:8px;height:8px}}
