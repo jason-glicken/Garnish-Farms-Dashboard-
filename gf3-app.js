@@ -39,7 +39,21 @@ function home(d){
   const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄']];
   const stageRanks=units.map(x=>P.stage(x)==='Harvested'?2:P.stages.indexOf(P.stage(x))).filter(n=>n>=0);
   const furthestStage=stageRanks.length?Math.max(...stageRanks):-1;
-  const stageProgress=furthestStage<1?0:furthestStage===1?50:100;
+  // The Home summary dot tracks elapsed calendar time, not recorded stage transitions.
+  // Multiple containers can differ: show the median and disclose their range.
+  const timed=activeUnits.map(x=>{
+   const life=P.lifecycle(x,settings);
+   const first=P.stageStart(x,'Grain Spawn')||P.iso(x.date)||P.iso(x.created_at);
+   if(!first)return null;
+   const days=Math.max(0,P.diff(first)||0),total=Math.max(1,life.totalTarget);
+   return {days,total,percent:Math.max(0,Math.min(100,days/total*100)),overdue:days>total};
+  }).filter(Boolean).sort((a,b)=>a.percent-b.percent);
+  const midpoint=timed.length?timed[Math.floor((timed.length-1)/2)]:null;
+  const stageProgress=midpoint?midpoint.percent:0;
+  const markerLeft=9+stageProgress*.82;
+  const range=timed.length?Math.round(timed[0].percent)+'–'+Math.round(timed[timed.length-1].percent)+'%':'unknown';
+  const progressTitle=timed.length===1?'Day '+midpoint.days+' of '+midpoint.total+' targeted days':timed.length+' containers · scheduled progress '+range;
+  const marker=midpoint?'<i class="home-time-marker'+(midpoint.overdue?' is-overdue':'')+'" style="left:'+markerLeft+'%" title="'+progressTitle+'" aria-label="'+progressTitle+'"></i>':'';
   const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;const current=index===furthestStage;return `<span class="home-batch-stage ${count?'is-active':''} ${current?'is-current':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
   const jarCount=activeUnits.filter(x=>P.stage(x)==='Grain Spawn').length;
   const bagCount=activeUnits.filter(x=>P.stage(x)==='Bulk Substrate').length;
@@ -50,7 +64,7 @@ function home(d){
   const titleDate=date==='undated'?'Undated':P.fmt(date);
   const strainCodes={ 'Blue Oyster':'BO','Blue Oyster Mushroom':'BO','Lion\'s Mane':'LM','Lions Mane':'LM','Shiitake':'SH','Maitake':'MA','Pink Oyster':'PO','Chestnut':'CH','Pioppino':'PI','Reishi':'RE','Yellow Oyster':'YO','Golden Oyster':'GO' };
   const strainAbbreviations=[...new Set(batches.map(p=>String(p.strain||'').trim()).filter(Boolean))].map(name=>`<span class="strain-code" style="${U.strainStyle(name)}">${esc(strainCodes[name]||name.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2))}</span>`).join(' ');
-  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${strainAbbreviations?`${strainAbbreviations} · `:''}${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" style="--stage-progress:${stageProgress}%" aria-label="Batch stage breakdown">${stageTrack}</div></summary>`;
+  const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${strainAbbreviations?`${strainAbbreviations} · `:''}${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" style="--stage-progress:${stageProgress}%" aria-label="Batch stage breakdown and elapsed-time progress">${stageTrack}${marker}</div></summary>`;
   const batchDetails=batches.map(p=>{
    const batchUnits=sectionRows.filter(x=>String(x.parentId)===String(p.id));
    const entries=batchUnits.map(x=>{
