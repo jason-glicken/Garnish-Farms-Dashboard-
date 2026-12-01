@@ -434,3 +434,5 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 /* Inventory indicators consistently precede the container ID link. */
 .gf-inventory-indicator { display:inline-block; vertical-align:middle; margin-inline-end:5px; flex-shrink:0; }
 .gf-inventory-flag { width:8px; height:8px; border-radius:2px; background:#c43e3e; transform:rotate(45deg); }
+
+.record-position { font-size: .72em; font-weight: 500; color: #68736b; white-space: nowrap; }
