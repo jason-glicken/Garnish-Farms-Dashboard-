@@ -25,20 +25,24 @@ let snapshot=null,loading=null;
 const store={
  get current(){return snapshot},
  async refresh(force=false){if(snapshot&&!force)return snapshot;if(loading)return loading;loading=(async()=>{const [p,i,h,c]=await Promise.all([rows('batches','created_at'),rows('batch_items','created_at'),rows('harvests','harvest_date'),rows('cultures','created_at')]);snapshot=normalizeSnapshot(p,i,h,c);
- // One-time import of verified/flagged records from this browser only.
- // Never overwrite an already-set shared verification status.
+ // Recover legacy device verification without deleting unconfirmed records.
  try{
-   const local=JSON.parse(localStorage.getItem('gf-inventory-check')||'{}');
+   const key='gf-inventory-check';
+   const local=JSON.parse(localStorage.getItem(key)||'{}');
    const pending=i.filter(item=>item.inventory_verification==='unverified'&&['verified','flagged'].includes(local[String(item.id)]));
-   let importFailed=false;
    if(pending.length){
-     const results=await Promise.all(pending.map(item=>q().from('batch_items').update({inventory_verification:local[String(item.id)]}).eq('id',item.id).eq('inventory_verification','unverified').select('id')));
-     importFailed=results.some(r=>r.error);
-     if(importFailed)console.warn('Some local inventory verifications could not be imported.');
+     const results=await Promise.allSettled(pending.map(item=>q().from('batch_items').update({inventory_verification:local[String(item.id)]}).eq('id',item.id).eq('inventory_verification','unverified').select('id,inventory_verification')));
      const fresh=await rows('batch_items','created_at');
      snapshot=normalizeSnapshot(p,fresh,h,c);
+     const confirmed=new Map(fresh.map(item=>[String(item.id),item.inventory_verification]));
+     const remaining=JSON.parse(localStorage.getItem(key)||'{}');
+     for(const item of pending){
+       const id=String(item.id);
+       if(confirmed.get(id)===local[id]&&remaining[id]===local[id])delete remaining[id];
+     }
+     localStorage.setItem(key,JSON.stringify(remaining));
+     if(results.some(r=>r.status==='rejected'||r.value?.error)||pending.some(item=>confirmed.get(String(item.id))!==local[String(item.id)]))console.warn('Some local inventory verifications remain pending.');
    }
-   if(!importFailed)localStorage.removeItem('gf-inventory-check');
  }catch(e){console.warn('Local verification import was skipped',e)}
  return snapshot})();try{return await loading}finally{loading=null}},
  invalidate(){snapshot=null},
