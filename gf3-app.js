@@ -45,7 +45,16 @@ function home(d){
    const life=P.lifecycle(x,settings);
    const first=P.stageStart(x,'Grain Spawn')||P.iso(x.date)||P.iso(x.created_at);
    if(!first)return null;
-   const days=Math.max(0,P.diff(first)||0),total=Math.max(1,life.totalTarget);
+   const current=P.stage(x),index=P.stages.indexOf(current);
+   const currentStart=index>=0?P.stageStart(x,current):null;
+   // A promoted container may have been created/imported on its current-stage
+   // date. Never place its schedule marker back in an earlier lifecycle stage.
+   const elapsedCurrent=currentStart?Math.max(0,P.diff(currentStart)||0):null;
+   const prior=index>0?P.stages.slice(0,index).reduce((n,stage)=>n+life.targets[stage],0):0;
+   const days=index>0&&elapsedCurrent!==null
+     ?Math.max(prior+elapsedCurrent,Math.max(0,P.diff(first)||0))
+     :Math.max(0,P.diff(first)||0);
+   const total=Math.max(1,life.totalTarget);
    return {days,total,percent:Math.max(0,Math.min(100,days/total*100)),overdue:days>total};
   }).filter(Boolean).sort((a,b)=>a.percent-b.percent);
   const midpoint=timed.length?timed[Math.floor((timed.length-1)/2)]:null;
