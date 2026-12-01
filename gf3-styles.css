@@ -445,3 +445,7 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .home-batch-stage-track .home-time-marker.is-overdue{background:#b7791f;box-shadow:0 0 0 2px #b7791f}
 .home-batch-stage.is-current:before{width:9px;height:9px;top:4px;border:2px solid #dfe5df;background:#fff;box-shadow:none}
 @media(max-width:520px){.home-batch-stage-track .home-time-marker{top:4px;width:16px;height:16px}.home-batch-stage.is-current:before{top:3px;width:8px;height:8px}}
+
+/* Four milestone positions: Spawn, Substrate, Fruiting, Harvest. */
+.home-batch-stage-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-batch-stage-track:before{left:12.5%;right:12.5%;background:linear-gradient(to right,var(--green) 0 var(--stage-progress,0%),#e6ebe6 var(--stage-progress,0%) 100%)}
