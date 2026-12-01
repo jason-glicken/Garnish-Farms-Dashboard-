@@ -436,3 +436,6 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .gf-inventory-flag { width:8px; height:8px; border-radius:2px; background:#c43e3e; transform:rotate(45deg); }
 
 .record-position { font-size: .72em; font-weight: 500; color: #68736b; white-space: nowrap; }
+
+.home-stage-section + .home-stage-section { margin-top: 20px; }
+.home-stage-section > .home-batches-heading { margin-bottom: 8px; }
