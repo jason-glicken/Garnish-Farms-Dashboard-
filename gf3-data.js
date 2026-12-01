@@ -11,7 +11,7 @@ function normalizeSnapshot(parents,items,harvests,cultures){
  for(const item of items){const k=String(item.batch_id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item)}
  const containers=[];
  for(const item of items){const p=parentById.get(String(item.batch_id))||{},siblings=groups.get(String(item.batch_id))||[item];
-  containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:Number(String(item.container_id||'').match(/-(\d+)$/)?.[1])||siblings.findIndex(x=>x.id===item.id)+1,unitTotal:Math.max(Number(p.quantity)||0,siblings.length),activeUnitTotal:siblings.filter(v=>window.GFProduction.active(v)).length,isLegacy:false})}
+  containers.push({...p,...item,recordType:'container',itemId:item.id,parentId:p.id??item.batch_id,parentBatchId:p.batch_id||item.container_id||'',parentLabel:p.batch_id||item.container_id||'',unitIndex:[...siblings].sort((a,b)=>Number(String(a.container_id).match(/-(\d+)$/)?.[1])-Number(String(b.container_id).match(/-(\d+)$/)?.[1])).findIndex(x=>x.id===item.id)+1,unitTotal:Math.max(Number(p.quantity)||0,siblings.length),activeUnitTotal:siblings.filter(v=>window.GFProduction.active(v)).length,isLegacy:false})}
  for(const p of parents){if(!groups.has(String(p.id))){const n=Math.max(1,Number(p.quantity)||1);for(let i=1;i<=n;i++)containers.push({...p,recordType:'legacy',itemId:null,parentId:p.id,parentBatchId:p.batch_id,parentLabel:p.batch_id,container_id:n>1?`${p.batch_id}-${i}`:p.batch_id,unitIndex:i,unitTotal:n,isLegacy:true})}}
  return {parents,items,containers,harvests,cultures,loadedAt:new Date().toISOString()};
 }
@@ -47,8 +47,11 @@ const store={
  return snapshot})();try{return await loading}finally{loading=null}},
  invalidate(){snapshot=null},
  async createBatch(payload,count){
+  const existing=await rows('batch_items');
+  const prefix=payload.batch_id+'-';
+  const offset=existing.reduce((max,item)=>{const id=String(item.container_id||'');const suffix=id.startsWith(prefix)?id.slice(prefix.length):'';return /^\d+$/.test(suffix)?Math.max(max,Number(suffix)):max},0);
   const {data:p,error}=await q().from('batches').insert([payload]).select().single();if(error)throw error;
-  const rows=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{...window.GFProduction.defaults},stage_history:[]}));
+  const rows=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${offset+i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{...window.GFProduction.defaults},stage_history:[]}));
   const ins=await q().from('batch_items').insert(rows);if(ins.error){await q().from('batches').delete().eq('id',p.id);throw ins.error}this.invalidate();return p;
  },
  async deleteContainer(id){const snap=await this.refresh(true),x=snap.containers.find(v=>String(v.itemId)===String(id));if(!x||x.isLegacy)throw Error('Individual record required');if(snap.harvests.some(h=>String(h.batch_pk)===String(x.parentId)||h.batch_id===x.parentBatchId))throw Error('Batch has harvest history; archive instead.');if(snap.items.filter(v=>String(v.batch_id)===String(x.parentId)).length<=1)throw Error('Last container in batch: archive instead to preserve parent history and prevent legacy placeholders.');const {data,error}=await q().from('batch_items').delete().eq('id',id).select('id').single();if(error)throw error;this.invalidate();return data},
