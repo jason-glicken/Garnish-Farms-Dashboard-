@@ -29,18 +29,20 @@ function recentActivities(d,rows){
 }
 function home(d){
  const rows=active(d),counts=P.counts(rows),parents=[...(d.parents||[])].sort((a,b)=>String(b.date||b.created_at||'').slice(0,10).localeCompare(String(a.date||a.created_at||'').slice(0,10)));
+ const sections=[['Grain Spawn','Jars','🫙'],['Bulk Substrate','Bags','🟫'],['Fruiting','Fruiting','🍄']].map(([stage,label,icon])=>{
+ const sectionRows=rows.filter(x=>P.stage(x)===stage);
  const dateGroups=new Map();
- parents.forEach(p=>{const date=String(p.date||p.created_at||'').slice(0,10)||'undated';if(!dateGroups.has(date))dateGroups.set(date,[]);dateGroups.get(date).push(p)});
+ parents.filter(p=>sectionRows.some(x=>String(x.parentId)===String(p.id))).forEach(p=>{const date=String(p.date||p.created_at||'').slice(0,10)||'undated';if(!dateGroups.has(date))dateGroups.set(date,[]);dateGroups.get(date).push(p)});
  const groups=[...dateGroups.entries()].map(([date,batches])=>{
-  const units=batches.flatMap(p=>(d.containers||rows).filter(x=>String(x.parentId)===String(p.id)));
+  const units=batches.flatMap(p=>sectionRows.filter(x=>String(x.parentId)===String(p.id)));
   const activeUnits=units.filter(P.active);
   const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄']];
   const stageRanks=units.map(x=>P.stage(x)==='Harvested'?2:P.stages.indexOf(P.stage(x))).filter(n=>n>=0);
   const furthestStage=stageRanks.length?Math.max(...stageRanks):-1;
   const stageProgress=furthestStage<1?0:furthestStage===1?50:100;
   const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;const current=index===furthestStage;return `<span class="home-batch-stage ${count?'is-active':''} ${current?'is-current':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
-  const jarCount=activeUnits.filter(x=>/jar/i.test(x.container||'')||(!x.container&&P.stage(x)==='Grain Spawn')).length;
-  const bagCount=activeUnits.filter(x=>/bag|block/i.test(x.container||'')||(!x.container&&P.stage(x)==='Bulk Substrate')).length;
+  const jarCount=activeUnits.filter(x=>P.stage(x)==='Grain Spawn').length;
+  const bagCount=activeUnits.filter(x=>P.stage(x)==='Bulk Substrate').length;
   const fruitCount=activeUnits.filter(x=>P.stage(x)==='Fruiting').length;
   const expected=activeUnits.map(x=>{const l=P.lifecycle(x,settings),i=P.stages.indexOf(P.stage(x));if(i<0)return null;const from=P.stageStart(x,P.stage(x))||P.start(x)||P.today(),elapsed=Math.max(0,P.diff(from)||0),remaining=Math.max(0,Number(l.targets[P.stage(x)]||0)-elapsed)+P.stages.slice(i+1).reduce((n,s)=>n+Number(l.targets[s]||0),0);return P.add(P.today(),remaining)}).filter(Boolean).sort();
   const harvest=expected.length?P.fmt(expected[Math.floor((expected.length-1)/2)]):'—';
@@ -50,7 +52,7 @@ function home(d){
   const strainAbbreviations=[...new Set(batches.map(p=>String(p.strain||'').trim()).filter(Boolean))].map(name=>`<span class="strain-code" style="${U.strainStyle(name)}">${esc(strainCodes[name]||name.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2))}</span>`).join(' ');
   const summary=`<summary class="home-batch-summary"><div class="home-batch-date"><b>${titleDate}</b><small>${strainAbbreviations?`${strainAbbreviations} · `:''}${batches.length} batch${batches.length===1?'':'es'}</small></div><div class="home-batch-quantities">${jarCount?`<span title="Jars">🫙 ${jarCount}</span>`:''}${bagCount?`<span title="Bags">🟫 ${bagCount}</span>`:''}${fruitCount?`<span title="Fruiting">🍄 ${fruitCount}</span>`:''}${!jarCount&&!bagCount&&!fruitCount?`<span>—</span>`:''}</div><div class="home-batch-harvest"><small>Expected harvest</small><b>${harvest}</b></div><span class="home-batch-chevron" aria-hidden="true">⌄</span><div class="home-batch-stage-track" style="--stage-progress:${stageProgress}%" aria-label="Batch stage breakdown">${stageTrack}</div></summary>`;
   const batchDetails=batches.map(p=>{
-   const batchUnits=rows.filter(x=>String(x.parentId)===String(p.id));
+   const batchUnits=sectionRows.filter(x=>String(x.parentId)===String(p.id));
    const entries=batchUnits.map(x=>{
     const stage=P.stage(x),icon=stage==='Grain Spawn'?'🫙':stage==='Bulk Substrate'?'🟫':stage==='Fruiting'?'🍄':'✓';
     const life=P.lifecycle(x,settings),first=P.stageStart(x,'Grain Spawn')||P.iso(x.date)||P.iso(x.created_at)||P.today(),elapsed=Math.max(0,P.diff(first)||0),total=Math.max(1,life.totalTarget,elapsed+1),pct=n=>Math.max(0,Math.min(100,n/total*100));
@@ -63,10 +65,12 @@ function home(d){
   }).join('');
   return `<details class="home-batch-card"><summary class="home-batch-summary">${summary.replace(/^<summary class="home-batch-summary">|<\/summary>$/g,'')}</summary><div class="home-batch-expanded">${batchDetails}</div></details>`;
  }).join('')||'<div class="empty">No production batches yet.</div>';
+ return `<section class="home-stage-section"><div class="home-batches-heading"><h3>${icon} ${label}</h3><span>${sectionRows.length} active</span></div>${sectionRows.length?groups:'<p class="muted">No active containers.</p>'}</section>`;
+ }).join('');
  const calendar=U.panel('Production Calendar',calendarBody(rows,'home'),'Upcoming stage dates and care tasks');
  const activities=recentActivities(d,d.containers);
- return U.title('Production at a Glance',`${rows.length} active containers · ${parents.length} batches`)
-  +`<section class="home-batches-section"><div class="home-batches-heading"><h3>Production batches</h3><span>Newest first · tap a date to expand</span></div>${groups}</section>`
+ return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
+  +`<section class="home-batches-section">${sections}</section>`
   +calendar
   +U.panel('Recent Activity',activities,'Five most recent record/day groups');
 }
