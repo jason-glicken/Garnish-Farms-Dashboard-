@@ -427,7 +427,9 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .inventory-nav a[aria-current=page] { font-weight:700; text-decoration:underline; }
 .record-id { overflow-wrap:anywhere; }
 
-.inventory-verified-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#249447; margin-inline-end:5px; vertical-align:middle; }
+.inventory-verified-dot, .inventory-unverified-dot { width:7px; height:7px; border-radius:50%; }
+.inventory-verified-dot { background:#249447; }
+.inventory-unverified-dot { background:#b8bfc2; }
 
 /* Inventory indicators consistently precede the container ID link. */
 .gf-inventory-indicator { display:inline-block; vertical-align:middle; margin-inline-end:5px; flex-shrink:0; }
