@@ -36,8 +36,8 @@ function home(d){
  const groups=[...dateGroups.entries()].map(([date,batches])=>{
   const units=batches.flatMap(p=>sectionRows.filter(x=>String(x.parentId)===String(p.id)));
   const activeUnits=units.filter(P.active);
-  const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄']];
-  const stageRanks=units.map(x=>P.stage(x)==='Harvested'?2:P.stages.indexOf(P.stage(x))).filter(n=>n>=0);
+  const stageDefs=[['Grain Spawn','Spawn','🫙'],['Bulk Substrate','Substrate','🟫'],['Fruiting','Fruiting','🍄'],['Harvested','Harvest','🌾']];
+  const stageRanks=units.map(x=>P.stage(x)==='Harvested'?3:P.stages.indexOf(P.stage(x))).filter(n=>n>=0);
   const furthestStage=stageRanks.length?Math.max(...stageRanks):-1;
   // The Home summary dot tracks elapsed calendar time, not recorded stage transitions.
   // Multiple containers can differ: show the median and disclose their range.
@@ -51,19 +51,23 @@ function home(d){
    // date. Never place its schedule marker back in an earlier lifecycle stage.
    const elapsedCurrent=currentStart?Math.max(0,P.diff(currentStart)||0):null;
    const prior=index>0?P.stages.slice(0,index).reduce((n,stage)=>n+life.targets[stage],0):0;
-   const days=index>0&&elapsedCurrent!==null
-     ?Math.max(prior+elapsedCurrent,Math.max(0,P.diff(first)||0))
-     :Math.max(0,P.diff(first)||0);
+   // Each stage occupies one interval between the four milestone markers.
+   // Within Fruiting, move from the Fruiting marker toward Harvest.
+   const elapsed=index>=0&&elapsedCurrent!==null?elapsedCurrent:Math.max(0,P.diff(first)||0)-prior;
+   const duration=Math.max(1,Number(life.targets[current]||14));
+   const stageFraction=Math.max(0,Math.min(1,elapsed/duration));
+   const progress=index>=0?(index+stageFraction)/3:0;
+   const days=Math.max(0,P.diff(first)||0);
    const total=Math.max(1,life.totalTarget);
-   return {days,total,percent:Math.max(0,Math.min(100,days/total*100)),overdue:days>total};
+   return {days,total,percent:progress*100,overdue:elapsed>duration,stage:current,elapsed,duration};
   }).filter(Boolean).sort((a,b)=>a.percent-b.percent);
   const midpoint=timed.length?timed[Math.floor((timed.length-1)/2)]:null;
   const stageProgress=midpoint?midpoint.percent:0;
-  const markerLeft=9+stageProgress*.82;
+  const markerLeft=12.5+stageProgress*.75;
   const range=timed.length?Math.round(timed[0].percent)+'–'+Math.round(timed[timed.length-1].percent)+'%':'unknown';
-  const progressTitle=timed.length===1?'Day '+midpoint.days+' of '+midpoint.total+' targeted days':timed.length+' containers · scheduled progress '+range;
+  const progressTitle=timed.length===1?midpoint.stage+' · Day '+midpoint.elapsed+' of '+midpoint.duration:timed.length+' containers · scheduled progress '+range;
   const marker=midpoint?'<i class="home-time-marker'+(midpoint.overdue?' is-overdue':'')+'" style="left:'+markerLeft+'%" title="'+progressTitle+'" aria-label="'+progressTitle+'"></i>':'';
-  const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key||(key==='Fruiting'&&P.stage(x)==='Harvested')).length;const harvested=key==='Fruiting'?units.filter(x=>P.stage(x)==='Harvested').length:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;const current=index===furthestStage;return `<span class="home-batch-stage ${count?'is-active':''} ${current?'is-current':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
+  const stageTrack=stageDefs.map(([key,label,icon],index)=>{const count=units.filter(x=>P.stage(x)===key).length;const harvested=key==='Harvested'?count:0;const title=harvested?`${label}: ${count} (${harvested} harvested)`: `${label}: ${count}`;const current=index===furthestStage;return `<span class="home-batch-stage ${count?'is-active':''} ${current?'is-current':''}" title="${title}" aria-label="${title}"><i>${icon}</i><small>${label}</small><b>${count}</b></span>`}).join('');
   const jarCount=activeUnits.filter(x=>P.stage(x)==='Grain Spawn').length;
   const bagCount=activeUnits.filter(x=>P.stage(x)==='Bulk Substrate').length;
   const fruitCount=activeUnits.filter(x=>P.stage(x)==='Fruiting').length;
