@@ -449,3 +449,21 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 /* Four milestone positions: Spawn, Substrate, Fruiting, Harvest. */
 .home-batch-stage-track{grid-template-columns:repeat(4,minmax(0,1fr))}
 .home-batch-stage-track:before{left:12.5%;right:12.5%;background:linear-gradient(to right,var(--green) 0 var(--stage-progress,0%),#e6ebe6 var(--stage-progress,0%) 100%)}
+
+/* Compact mobile-first physical inventory audit */
+.gf-audit-top,.gf-audit-section{background:#fff;border:1px solid #e2e8e2;border-radius:12px;padding:12px;margin:12px 0}
+.gf-audit-top progress{display:block;width:100%;height:8px;margin:10px 0;accent-color:#32844b}
+.gf-audit-filters{display:flex;flex-wrap:wrap;gap:8px}
+.gf-audit-section h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:1rem}
+.gf-audit-section h3 small{font-weight:400;color:#66736a;font-size:.78rem}
+.gf-audit-row{display:flex;align-items:center;gap:9px;padding:10px 3px;border-bottom:1px solid #edf0ed;min-height:40px;font-size:.88rem}
+.gf-audit-row a,.gf-audit-id{min-width:0;overflow-wrap:anywhere;flex:1}
+.gf-audit-date{color:#6b756e;font-size:.76rem;white-space:nowrap;margin-left:auto}
+.gf-audit-dot{display:inline-block;width:10px;height:10px;min-width:10px;border-radius:50%;background:#a4aaa7}
+.gf-audit-dot.is-verified{background:#26934f}
+.gf-audit-batch summary{cursor:pointer;list-style:none}
+.gf-audit-batch summary::-webkit-details-marker{display:none}
+.gf-audit-batch summary:after{content:'⌄';color:#66736a;margin-left:3px}
+.gf-audit-batch[open] summary:after{content:'⌃'}
+.gf-audit-children{padding-left:20px}
+.gf-audit-children .gf-audit-row:last-child{border-bottom:1px solid #edf0ed}
