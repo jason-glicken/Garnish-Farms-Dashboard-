@@ -14,6 +14,9 @@ function recentActivities(d,rows){
  const items=[];
  (d.harvests||[]).forEach((h,i)=>items.push({key:'harvest:'+i,date:h.harvest_date||h.date||h.created_at,strain:h.strain,label:h.batch_id||h.strain||'Harvest',action:'Harvest recorded',detail:`${Number(h.weight_lbs||0).toFixed(2)} lbs · Flush ${h.flush_number||1}`,icon:'🍄',href:U.href('yield')}));
  (d.cultures||[]).forEach((c,i)=>items.push({key:'culture:'+i,date:c.updated_at||c.date||c.created_at,strain:c.strain,label:c.culture_id||'Culture',action:'Culture update',detail:c.status||'Updated',icon:'🫙',href:U.href('cultures')}));
+ // Creation is an activity even when no stage-history event has been recorded yet.
+ (d.parents||[]).forEach(p=>{const created=p.created_at||p.date;if(!created)return;const parentId=p.id||p.parentId;items.push({key:'batch:'+parentId,date:created,strain:p.strain,label:p.batch_id||p.parentBatchId||p.strain||'New batch',action:'Batch created',detail:'',icon:'🫙',href:U.href('batch',{id:parentId})})});
+ rows.forEach(x=>{const created=x.created_at||x.date;if(!created)return;const id=x.itemId||'legacy-'+x.parentId;items.push({key:'container:'+id,date:created,strain:x.strain,label:P.unitLabel(x),action:'Container created',detail:P.stage(x),icon:'🫙',href:U.href('container',{id})})});
  rows.forEach(x=>(Array.isArray(x.stage_history)?x.stage_history:[]).forEach(h=>{
   const date=h.date||h.started_on||h.created_at;if(!date)return;
   const id=x.itemId||'legacy-'+x.parentId,action=h.event||h.stage||'Production update',shake=String(action).toLowerCase()==='shake',stage=h.stage||action;
