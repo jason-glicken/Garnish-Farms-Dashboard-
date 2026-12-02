@@ -98,6 +98,7 @@ function home(d){
  const activities=recentActivities(d,d.containers);
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
   +`<section class="home-batches-section">${sections}</section>`
+  +U.panel('Strain Breakdown',donut(rows),'Active containers by strain')
   +calendar
   +U.panel('Recent Activity',activities,'Five most recent record/day groups');
 }
