@@ -646,3 +646,11 @@ body{padding-top:var(--gf-header-height,190px)}
  #app .ipad-collapsible-stage .stage-summary-line{text-align:left;display:block}
  #app .ipad-collapsible-stage .stage-summary-label{font-weight:500;margin-top:6px}
 }
+
+/* Strain inventory links use the same restrained accent language as dashboard cards. */
+.strain-table tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color,#64748b)}
+.strain-table .strain-inventory-link{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:650;border-radius:4px}
+.strain-table .strain-inventory-link b{color:inherit}
+.strain-table .strain-inventory-link span{color:var(--strain-color,#64748b);font-size:17px;line-height:1;margin:0}
+.strain-table .strain-inventory-link:hover{text-decoration:underline;text-decoration-color:var(--strain-color,#64748b);text-underline-offset:3px}
+.strain-table .strain-inventory-link:focus-visible{outline:2px solid var(--strain-color,#64748b);outline-offset:3px}
