@@ -28,6 +28,7 @@ function recentActivities(d,rows){
  const latest=[...groups.values()].slice(0,5);
  return latest.length?`<div class="home-activity-list">${latest.map(x=>`<a class="home-activity-row strain-accent" style="${U.strainStyle(x.strain)}" href="${x.href}"><span class="home-activity-copy"><b>${esc(x.strain||'Unknown strain')} · ${esc(x.label)}</b>${x.events.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(a.action==='Grain Spawn shaken'?1:b.action==='Grain Spawn shaken'?-1:0)).map(e=>`<small><span aria-hidden="true">${e.icon}</span> ${esc(e.action)}${e.detail?' · '+esc(e.detail):''}</small>`).join('')}</span><time>${P.fmt(x.date)}</time></a>`).join('')}</div>`:'<p class="muted">No activity has been recorded yet. Harvests, culture updates, and container stage changes will appear here.</p>';
 }
+function homeBatchSpacing(rows){const stages=[['Grain Spawn','Spawn','grain_started_on'],['Bulk Substrate','Substrate','bulk_started_on'],['Fruiting','Fruiting','fruiting_started_on']];return '<div class="spacing-grid">'+stages.map(([stage,label,key])=>{const dates=rows.filter(P.active).map(x=>x[key]||(P.stage(x)===stage?P.start(x):null)).filter(Boolean).sort();const gaps=dates.slice(1).map((v,i)=>Math.round((new Date(v+'T12:00:00')-new Date(dates[i]+'T12:00:00'))/86400000));const avg=gaps.length?(gaps.reduce((n,x)=>n+x,0)/gaps.length).toFixed(1):'—';return `<div class="spacing-card"><b>${label}</b><small>Last start</small><strong>${dates.length?P.fmt(dates.at(-1)):'—'}</strong><small>Average gap: ${avg} days</small></div>`}).join('')+'</div><p class="muted">Based on recorded starts; use the gaps to plan your next batches.</p>'}
 function home(d){
  const rows=active(d),counts=P.counts(rows),parents=[...(d.parents||[])].sort((a,b)=>String(b.date||b.created_at||'').slice(0,10).localeCompare(String(a.date||a.created_at||'').slice(0,10)));
  const sections=[['Grain Spawn','Jars','🫙'],['Bulk Substrate','Bags','🟫'],['Fruiting','Fruiting','🍄']].map(([stage,label,icon])=>{
@@ -101,6 +102,7 @@ function home(d){
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
   +`<section class="home-batches-section">${sections}</section>`
   +`<div class="home-strain-overview"><div class="home-strain-left">${U.panel(filterStrain?'Production Stage Breakdown':'Strain Breakdown',filterStrain?stageDonut(rows):donut(rows),filterStrain?'Jars, bags, and fruiting for this strain':'Active containers by strain')}${U.panel('Recent Activity',activities,'Five most recent record/day groups')}</div>${U.panel('Strain Summary & Inventory',strainInventory(rows),'Active jars, bags, and fruiting by strain')}</div>`
+  +U.panel('Batch Spacing & Next-Start Planning',homeBatchSpacing(rows),'Recorded production start intervals')
   +calendar;
 }
 function strainPage(d,detailsOnly=false){
