@@ -98,10 +98,10 @@ function home(d){
  const calendar=U.panel('Production Calendar',calendarBody(rows,'home'),'Upcoming stage dates and care tasks');
  const activities=recentActivities(d,d.containers);
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
-  +`<section class="home-batches-section">${sections}</section>`
+  +`<section class="home-batches-section">${sections.replace(/<\/section>\s*$/, '<div class="ipad-fruiting-activity">'+U.panel('Recent Activity',activities,'Five most recent record/day groups')+'</div></section>')}</section>`
   +U.panel(filterStrain?'Production Stage Breakdown':'Strain Breakdown',filterStrain?stageDonut(rows):donut(rows),filterStrain?'Jars, bags, and fruiting for this strain':'Active containers by strain')
   +calendar
-  +U.panel('Recent Activity',activities,'Five most recent record/day groups');
+  +`<div class="standard-home-activity">${U.panel('Recent Activity',activities,'Five most recent record/day groups')}</div>`;
 }
 function strainPage(d){
 if(!strain)return home(d);
