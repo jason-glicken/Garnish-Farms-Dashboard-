@@ -28,5 +28,7 @@ async function start(){
  try{display(root,await read('read'))}catch(e){root.querySelector('.gf-climate-status').textContent='Sync pending';const foot=root.querySelector('.gf-climate-footer small');if(foot)foot.textContent=e.message}
 }
 document.addEventListener('gf:dashboard-ready',start);
-if(document.querySelector('.gf-climate-strip'))start();
+const watch=new MutationObserver(()=>{if(document.querySelector('.gf-climate-strip')){watch.disconnect();start()}});
+watch.observe(document.documentElement,{childList:true,subtree:true});
+if(document.querySelector('.gf-climate-strip')){watch.disconnect();start()}
 })();
