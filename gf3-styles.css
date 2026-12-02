@@ -629,3 +629,12 @@ body{padding-top:var(--gf-header-height,190px)}
  #app .ipad-collapsible-stage .stage-summary-label{font-weight:650;margin-top:5px}
  #app .ipad-collapsible-stage .ipad-collapse-chevron{position:absolute;right:0;top:0}
 }
+
+/* Wheel and activity stack in left column; inventory occupies right column. */
+.home-strain-left{min-width:0}
+.home-strain-left > .panel + .panel{margin-top:12px}
+@media (min-width:980px) and (orientation:landscape) and (pointer:coarse){
+ #app .home-strain-overview{align-items:start}
+ #app .home-strain-left{display:flex;flex-direction:column;gap:12px}
+ #app .home-strain-left > .panel{margin:0;min-width:0}
+}
