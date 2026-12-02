@@ -664,3 +664,5 @@ body{padding-top:var(--gf-header-height,190px)}
 @media (min-width:980px) and (orientation:landscape) and (pointer:coarse){#app .home-strain-left .home-activity-list{max-height:290px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
 
 .new-batch-verify{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:13px}.new-batch-verify input{width:17px;height:17px;flex:none}
+
+.stage-batch-group{margin:12px 0 20px}.stage-batch-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line,#ddd);padding:7px 4px;margin-bottom:8px}.stage-batch-heading small{color:var(--muted,#777);font-size:12px}
