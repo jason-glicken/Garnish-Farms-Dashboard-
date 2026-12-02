@@ -98,7 +98,7 @@ function home(d){
  const activities=recentActivities(d,d.containers);
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
   +`<section class="home-batches-section">${sections}</section>`
-  +`<section class="gf-climate-strip" aria-label="Tent microclimate"><div class="gf-climate-heading"><strong>🌡️ Tent Microclimate</strong><span class="gf-climate-status">Not connected</span></div><div class="gf-climate-metrics"><div><small>Temperature</small><b>— <span>°F</span></b></div><div><small>Humidity</small><b>— <span>%</span></b></div><div><small>VPD</small><b>— <span>kPa</span></b></div></div><div class="gf-climate-footer"><small>AeroStream probe · No readings yet</small><a href="${U.href('settings')}">Connect in Settings</a></div></section>`
+  +`<section class="gf-climate-strip" aria-label="Tent microclimate"><div class="gf-climate-heading"><strong>🌡️ Tent Microclimate</strong><span class="gf-climate-status">Not connected</span></div><div class="gf-climate-metrics"><div><small>Temperature</small><b>— <span>°F</span></b></div><div><small>Humidity</small><b>— <span>%</span></b></div><div><small>VPD</small><b>— <span>kPa</span></b></div></div><div class="gf-climate-footer"><small>AeroStream probe · No readings yet</small><a href="sensor-details.html">Sensor Details</a></div></section>`
   +U.panel('Strain Breakdown',donut(rows),'Active containers by strain')
   +calendar
   +U.panel('Recent Activity',activities,'Five most recent record/day groups');
