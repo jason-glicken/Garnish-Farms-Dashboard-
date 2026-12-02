@@ -467,3 +467,10 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .gf-audit-batch[open] summary:after{content:'⌃'}
 .gf-audit-children{padding-left:20px}
 .gf-audit-children .gf-audit-row:last-child{border-bottom:1px solid #edf0ed}
+
+/* Inline inventory actions: compact, wrap cleanly on narrow phones */
+.gf-audit-actions{display:flex;gap:5px;flex-shrink:0}
+.gf-audit-action{border:1px solid #cbd8cd;border-radius:7px;background:#edf7ee;color:#245b35;padding:5px 7px;font:inherit;font-size:.73rem;font-weight:600;cursor:pointer}
+.gf-audit-action:disabled{opacity:.65;cursor:default}
+.gf-audit-unresolved{background:#fff;color:#65716a;border-color:#d6ddd7}
+@media(max-width:540px){.gf-audit-row{flex-wrap:wrap;gap:6px}.gf-audit-row>a,.gf-audit-id{flex:1 1 45%}.gf-audit-date{font-size:.7rem}.gf-audit-actions{width:100%;justify-content:flex-end}.gf-audit-children{padding-left:12px}}
