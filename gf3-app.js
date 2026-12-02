@@ -297,8 +297,8 @@ async function navigate(url,{pop=false}={}){
   bind(data);
   const head=document.querySelector('#gf-header .site-header');
   if(head){
-   head.querySelectorAll('.kpi').forEach(el=>{const u=new URL(el.href,location.href),active=u.searchParams.get('page')===page;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
-   head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
+   head.querySelectorAll('.kpi').forEach(el=>{const u=new URL(el.href,location.href),destination=u.searchParams.get('page'),active=destination===page;el.href=GFUI.href(destination);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
+   head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home',next=new URL('index.html',location.href);next.searchParams.set('page',destination);if(name)next.searchParams.set('filter',name);el.href=next.pathname.split('/').pop()+next.search;const active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
    const home=head.querySelector('.brand-home-link');if(home)home.href=GFUI.href('home');
   }
   document.dispatchEvent(new Event('gf:dashboard-ready'));
