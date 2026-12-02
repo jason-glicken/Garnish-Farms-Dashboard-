@@ -27,5 +27,6 @@ async function start(){
  root.querySelector('.gf-climate-status').textContent='Checking sensors…';
  try{display(root,await read('read'))}catch(e){root.querySelector('.gf-climate-status').textContent='Sync pending';const foot=root.querySelector('.gf-climate-footer small');if(foot)foot.textContent=e.message}
 }
-window.addEventListener('load',()=>{start();});
+document.addEventListener('gf:dashboard-ready',start);
+if(document.querySelector('.gf-climate-strip'))start();
 })();
