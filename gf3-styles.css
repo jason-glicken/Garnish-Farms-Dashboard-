@@ -654,3 +654,8 @@ body{padding-top:var(--gf-header-height,190px)}
 .strain-table .strain-inventory-link span{color:var(--strain-color,#64748b);font-size:17px;line-height:1;margin:0}
 .strain-table .strain-inventory-link:hover{text-decoration:underline;text-decoration-color:var(--strain-color,#64748b);text-underline-offset:3px}
 .strain-table .strain-inventory-link:focus-visible{outline:2px solid var(--strain-color,#64748b);outline-offset:3px}
+
+/* Match strain inventory navigation to compact Recent Activity typography. */
+#app .home-strain-overview .strain-table .strain-inventory-link{font-size:12px;font-weight:500;line-height:1.35;gap:4px}
+#app .home-strain-overview .strain-table .strain-inventory-link b{font-size:inherit;font-weight:600}
+#app .home-strain-overview .strain-table .strain-inventory-link span{font-size:12px;font-weight:400;line-height:1;opacity:.7;margin:0}
