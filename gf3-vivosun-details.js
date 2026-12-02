@@ -3,7 +3,7 @@ const root=document.getElementById('sensor-content'),status=document.getElementB
 const api='https://odtalucpwmxcydxbypke.supabase.co/functions/v1/vivosun-sensor-read',key='sb_publishable_FjnWmIJaLHxxf0nIOB1SSQ_gOMJxbrm';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=(v,type)=>{if(v===null||v===undefined||!Number.isFinite(Number(v)))return '—';let x=Number(v)/100;return type==='temp'?(x*9/5+32).toFixed(1)+'°F':type==='vpd'?x.toFixed(2)+' kPa':x.toFixed(1)+'%'};
-async function request(){const {data:{session}}=await GF.client.auth.getSession();if(!session){location.href='login.html';return}const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'history',period})});const j=await res.json();if(!res.ok)throw Error(j.error||'Sensor history unavailable');return j}
+async function request(){const {data:{session}}=await GF.client.auth.getSession();if(!session){location.href='index.html';return}const res=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'history',period})});const j=await res.json();if(!res.ok)throw Error(j.error||'Sensor history unavailable');return j}
 const fields=[['Temperature','temp'],['Humidity','humidity'],['VPD','vpd']];
 function chart(points,key,type){const valid=points.map((p,i)=>({i,v:Number(p.readings?.[key]),time:p.time})).filter(p=>p.v!==null&&Number.isFinite(p.v)&&points[p.i].readings?.[key]!==null);
  if(valid.length<2)return '<p class="muted">No historical samples available for this period.</p>';
