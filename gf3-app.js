@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const P=GFProduction,U=GFUI,esc=U.esc,app=document.querySelector('#app'),params=new URLSearchParams(location.search);
-const page=params.get('page')||'home',strain=params.get('strain')||'',filterStrain=params.get('filter')||'',settings=JSON.parse(localStorage.getItem('gf-targets')||'{}');
+let page=params.get('page')||'home',strain=params.get('strain')||'',filterStrain=params.get('filter')||'';const settings=JSON.parse(localStorage.getItem('gf-targets')||'{}');
 const active=d=>d.containers.filter(P.active),dateInput=P.today();
 function table(rows){return `<div class="table-wrap"><table><thead><tr><th>Strain</th><th>Parent batch</th><th>Containers</th><th>Stage</th><th>Started</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.strain)}</td><td><a href="${U.href('batch',{id:x.parentId})}">${esc(x.parentBatchId||x.batch_id)}</a></td><td><a href="${U.href('container',{id:x.itemId||'legacy-'+x.parentId})}">${esc(P.unitLabel(x))}</a></td><td>${esc(P.stage(x))}</td><td>${P.fmt(P.start(x))}</td></tr>`).join('')}</tbody></table></div>`}
 function statGrid(rows){const c=P.counts(rows);return `<div class="stats">${[['Active containers',c.active],['Parent batches',c.batches],['Grain Spawn',rows.filter(x=>P.active(x)&&P.stage(x)==='Grain Spawn').length],['Bulk Substrate',rows.filter(x=>P.active(x)&&P.stage(x)==='Bulk Substrate').length],['Fruiting',c.fruiting],['Harvest records',0]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>`}
@@ -201,7 +201,7 @@ function upcoming(d){const tasks=P.tasks(d.containers);return U.title('Upcoming 
 function yieldPage(d){const total=d.harvests.reduce((n,h)=>n+Number(h.weight_lbs||0),0),groups=new Map();d.harvests.forEach(h=>groups.set(h.strain,(groups.get(h.strain)||0)+Number(h.weight_lbs||0)));return U.title('Farm Yield',`${total.toFixed(2)} lbs lifetime recorded yield`)+U.panel('Yield by strain',`<div class="table-wrap"><table><tr><th>Strain</th><th>Weight</th></tr>${[...groups].map(([s,w])=>`<tr><td>${esc(s)}</td><td>${w.toFixed(2)} lbs</td></tr>`).join('')}</table></div>`)+U.panel('Harvest History',harvestTable(d.harvests))}
 function cultures(d){return U.title('Cultures',`${d.cultures.length} culture records`)+U.panel('Culture inventory',`<div class="records">${d.cultures.map(c=>`<article class="record" style="${U.strainStyle(c.strain)}"><b>${esc(c.culture_id)}</b><p>${esc(c.strain)} · ${esc(c.status)} · ${P.fmt(c.date)}</p><span>${esc(c.notes||'')}</span></article>`).join('')}</div>`)+form('Add Culture','Track culture inventory',field('Culture ID','culture_id')+field('Strain','strain')+field('Date','date','date',dateInput)+field('Status','status','select','','<option>Active</option><option>Colonizing</option><option>Ready</option><option>Used</option>')+field('Notes','notes','textarea'),'cultureForm','Add culture')}
 function settingsPage(){const d={...P.defaults,...settings};return form('Settings','Farm-wide current target durations. These update the operating plan without changing recorded stage dates or the original target_days baseline.',field('Grain Spawn target (days)','grain','number',d['Grain Spawn'])+field('Bulk Substrate target (days)','bulk','number',d['Bulk Substrate'])+field('Fruiting target (days)','fruit','number',d.Fruiting),'settingsForm','Save farm targets')+U.panel('Target history','<p>Original targets remain on each batch record. Farm-wide targets set the current operating plan; individual container overrides can be saved separately. Actual stage dates are never rewritten when targets change.</p>')+U.panel('VIVOSUN Integration',`<div id="vivosun-status" class="muted" role="status">Checking connection…</div><form id="vivosun-connect-form" autocomplete="on"><label for="vivosun-email">VIVOSUN email</label><input id="vivosun-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="Email address"><label for="vivosun-password">VIVOSUN password</label><input id="vivosun-password" name="password" type="password" autocomplete="current-password" required><div class="gf-vivosun-actions"><button class="btn" type="submit">Connect VIVOSUN</button></div></form><button class="btn outline" type="button" id="vivosun-disconnect" hidden>Disconnect VIVOSUN</button><p class="muted">Read-only integration · Credentials are sent directly to the secure server. Your password is not saved by Garnish Farms. The climate feed will be enabled separately after device readings are verified.</p>` )+U.panel('Account','<p>Sign out of Garnish Farms on this device.</p><button class="btn outline" type="button" id="settingsSignout">Sign out</button>')+U.panel('Data protection','<p>Uses the existing Supabase project and tables. No schema migration is part of this dashboard.</p>')}
-function render(d){U.header(d);const allRows=d.containers,rows=filterStrain?allRows.filter(x=>x.strain===filterStrain):allRows,visibleParents=filterStrain?d.parents.filter(p=>p.strain===filterStrain):d.parents,visibleHarvests=filterStrain?d.harvests.filter(h=>h.strain===filterStrain):d.harvests;switch(page){
+function render(d){if(!document.querySelector('#gf-header .site-header'))U.header(d);const allRows=d.containers,rows=filterStrain?allRows.filter(x=>x.strain===filterStrain):allRows,visibleParents=filterStrain?d.parents.filter(p=>p.strain===filterStrain):d.parents,visibleHarvests=filterStrain?d.harvests.filter(h=>h.strain===filterStrain):d.harvests;switch(page){
 case'home':return home({...d,containers:rows,parents:visibleParents,harvests:visibleHarvests,cultures:filterStrain?d.cultures.filter(c=>c.strain===filterStrain):d.cultures});
 case'strain':return strainPage({...d,containers:rows,parents:visibleParents,harvests:visibleHarvests});
 case'batches':{
@@ -280,5 +280,40 @@ const settingsSignout=document.querySelector('#settingsSignout');if(settingsSign
 const set=document.querySelector('#settingsForm');if(set)set.onsubmit=e=>{e.preventDefault();const f=new FormData(set);localStorage.setItem('gf-targets',JSON.stringify({...settings,'Grain Spawn':Math.max(1,Number(f.get('grain'))||P.defaults['Grain Spawn']),'Bulk Substrate':Math.max(1,Number(f.get('bulk'))||P.defaults['Bulk Substrate']),Fruiting:Math.max(1,Number(f.get('fruit'))||P.defaults.Fruiting)}));location.reload()};
 }
 async function boot(){try{const session=await GF.auth.session();if(!session){location.replace('login.html');return}const d=await GF.store.refresh(true);app.innerHTML=render(d);bind(d);document.dispatchEvent(new Event('gf:dashboard-ready'));const id=params.get('id');if(id){const el=document.querySelector('#record-'+CSS.escape(id));if(el){el.scrollIntoView({behavior:'smooth',block:'center'})}}}catch(e){app.innerHTML=`<div class="empty error-box"><b>Unable to load Garnish Farms</b><p>${esc(e.message)}</p><p>Check sign-in and Supabase access. Your database has not been changed by this error.</p></div>`}}
+let navigating=false;
+async function navigate(url,{pop=false}={}){
+ if(navigating)return false;
+ const target=new URL(url,location.href);
+ if(target.origin!==location.origin||target.pathname!==new URL('index.html',location.href).pathname)return false;
+ navigating=true;
+ try{
+  if(!pop)history.pushState({gfRoute:true},'',target.href);
+  const next=new URLSearchParams(target.search);
+  page=next.get('page')||'home';strain=next.get('strain')||'';filterStrain=next.get('filter')||'';
+  for(const key of [...params.keys()])params.delete(key);
+  for(const [key,value] of next)params.append(key,value);
+  const data=await GF.store.refresh();
+  app.innerHTML=render(data);
+  bind(data);
+  const head=document.querySelector('#gf-header .site-header');
+  if(head){
+   head.querySelectorAll('.kpi').forEach(el=>{const u=new URL(el.href,location.href),active=u.searchParams.get('page')===page;el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
+   head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
+   const home=head.querySelector('.brand-home-link');if(home)home.href=GFUI.href('home');
+  }
+  document.dispatchEvent(new Event('gf:dashboard-ready'));
+  const id=params.get('id'),record=id?document.getElementById('record-'+id):null;
+  if(record)record.scrollIntoView({block:'center'});else window.scrollTo({top:0,behavior:'instant'});
+  return true;
+ }finally{navigating=false}
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href]');
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=='_self'||link.hasAttribute('download'))return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin||url.pathname!==new URL('index.html',location.href).pathname)return;
+ event.preventDefault();navigate(url.href).catch(e=>{console.error('Dashboard navigation failed',e);location.assign(url.href)});
+});
+window.addEventListener('popstate',()=>navigate(location.href,{pop:true}).catch(e=>console.error(e)));
 document.addEventListener('DOMContentLoaded',boot);
 })();
