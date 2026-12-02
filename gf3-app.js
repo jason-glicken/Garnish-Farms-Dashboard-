@@ -279,7 +279,8 @@ if(page==='settings'){
 const settingsSignout=document.querySelector('#settingsSignout');if(settingsSignout)settingsSignout.onclick=async()=>{try{await GF.auth.signOut();location.replace('login.html')}catch(e){alert(e.message)}};
 const set=document.querySelector('#settingsForm');if(set)set.onsubmit=e=>{e.preventDefault();const f=new FormData(set);localStorage.setItem('gf-targets',JSON.stringify({...settings,'Grain Spawn':Math.max(1,Number(f.get('grain'))||P.defaults['Grain Spawn']),'Bulk Substrate':Math.max(1,Number(f.get('bulk'))||P.defaults['Bulk Substrate']),Fruiting:Math.max(1,Number(f.get('fruit'))||P.defaults.Fruiting)}));location.reload()};
 }
-async function boot(){try{const session=await GF.auth.session();if(!session){location.replace('login.html');return}const d=await GF.store.refresh(true);app.innerHTML=render(d);bind(d);document.dispatchEvent(new Event('gf:dashboard-ready'));const id=params.get('id');if(id){const el=document.querySelector('#record-'+CSS.escape(id));if(el){el.scrollIntoView({behavior:'smooth',block:'center'})}}}catch(e){app.innerHTML=`<div class="empty error-box"><b>Unable to load Garnish Farms</b><p>${esc(e.message)}</p><p>Check sign-in and Supabase access. Your database has not been changed by this error.</p></div>`}}
+function initIpadStages(){if(!window.matchMedia('(min-width:980px) and (orientation:landscape) and (pointer:coarse)').matches)return;app.querySelectorAll('.ipad-collapsible-stage').forEach(el=>{const key='gf-ipad-stage-'+el.dataset.stage;el.open=sessionStorage.getItem(key)==='open';el.addEventListener('toggle',()=>sessionStorage.setItem(key,el.open?'open':'closed'))})}
+async function boot(){try{const session=await GF.auth.session();if(!session){location.replace('login.html');return}const d=await GF.store.refresh(true);app.innerHTML=render(d);bind(d);initIpadStages();document.dispatchEvent(new Event('gf:dashboard-ready'));const id=params.get('id');if(id){const el=document.querySelector('#record-'+CSS.escape(id));if(el){el.scrollIntoView({behavior:'smooth',block:'center'})}}}catch(e){app.innerHTML=`<div class="empty error-box"><b>Unable to load Garnish Farms</b><p>${esc(e.message)}</p><p>Check sign-in and Supabase access. Your database has not been changed by this error.</p></div>`}}
 let navigating=false;
 async function navigate(url,{pop=false}={}){
  if(navigating)return false;
@@ -301,7 +302,7 @@ async function navigate(url,{pop=false}={}){
    head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home',next=new URL('index.html',location.href);next.searchParams.set('page',destination);if(name)next.searchParams.set('filter',name);el.href=next.pathname.split('/').pop()+next.search;const active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
    const home=head.querySelector('.brand-home-link');if(home)home.href=GFUI.href('home');
   }
-  if(window.matchMedia('(min-width:980px) and (orientation:landscape) and (pointer:coarse)').matches){app.querySelectorAll('.ipad-collapsible-stage').forEach(el=>{const key='gf-ipad-stage-'+el.dataset.stage;el.open=sessionStorage.getItem(key)==='open';el.addEventListener('toggle',()=>sessionStorage.setItem(key,el.open?'open':'closed'))})}
+  initIpadStages();
   document.dispatchEvent(new Event('gf:dashboard-ready'));
   const id=params.get('id'),record=id?document.getElementById('record-'+id):null;
   if(record)record.scrollIntoView({block:'center'});else window.scrollTo({top:0,behavior:'instant'});
