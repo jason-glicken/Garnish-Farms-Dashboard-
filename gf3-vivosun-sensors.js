@@ -16,6 +16,9 @@ function display(root,result){
  const t=type==='humid'?pick('pTemp','inTemp'):pick('inTemp','pTemp');
  const h=type==='humid'?pick('pHumi','inHumi'):pick('inHumi','pHumi');
  const v=type==='humid'?pick('pVpd','inVpd'):pick('inVpd','pVpd');
+ const header=document.querySelector('.gf-header-climate');
+ if(header){const line=header.querySelector('.gf-header-climate-readings'),updated=header.querySelector('.gf-header-climate-updated');if(line)line.textContent=chosen?.hasData?'🌡 '+metric(t,'temp')+'°F · 💧 '+metric(h,'humidity')+'% · VPD '+metric(v,'vpd')+' kPa':'AeroStream · No readings';if(updated)updated.textContent='Updated '+new Date(result.checkedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+ if(!root)return;
  root.querySelector('.gf-climate-status').textContent=chosen?.hasData?'Readings received':'Connected · Awaiting readings';
  const vals=root.querySelectorAll('.gf-climate-metrics b');
  if(vals.length>=3){vals[0].textContent=metric(t,'temp')+' °F';vals[1].textContent=metric(h,'humidity')+' %';vals[2].textContent=metric(v,'vpd')+' kPa'}
@@ -23,12 +26,14 @@ function display(root,result){
  if(footer)footer.textContent=chosen?(chosen.name+' · Checked '+new Date(result.checkedAt).toLocaleTimeString()):'No sensor data returned';
 }
 async function start(){
- const root=document.querySelector('.gf-climate-strip');if(!root||!window.GF?.client)return;
- root.querySelector('.gf-climate-status').textContent='Checking sensors…';
- try{display(root,await read('read'))}catch(e){root.querySelector('.gf-climate-status').textContent='Sync pending';const foot=root.querySelector('.gf-climate-footer small');if(foot)foot.textContent=e.message}
+ const root=document.querySelector('.gf-climate-strip');const header=document.querySelector('.gf-header-climate');if((!root&&!header)||!window.GF?.client)return;
+ if(root)root.querySelector('.gf-climate-status').textContent='Checking sensors…';
+ try{display(root,await read('read'))}catch(e){if(root){root.querySelector('.gf-climate-status').textContent='Sync pending';const foot=root.querySelector('.gf-climate-footer small');if(foot)foot.textContent=e.message}if(header){header.querySelector('.gf-header-climate-readings').textContent='Sensors unavailable';header.querySelector('.gf-header-climate-updated').textContent='Sync pending'}}
 }
-document.addEventListener('gf:dashboard-ready',start);
-const watch=new MutationObserver(()=>{if(document.querySelector('.gf-climate-strip')){watch.disconnect();start()}});
+let busy=false;const refresh=async()=>{if(busy)return;busy=true;try{await start()}finally{busy=false}};
+document.addEventListener('gf:dashboard-ready',refresh);
+setInterval(()=>{if(!document.hidden)refresh()},120000);
+const watch=new MutationObserver(()=>{if(document.querySelector('.gf-header-climate')){watch.disconnect();refresh()}});
 watch.observe(document.documentElement,{childList:true,subtree:true});
-if(document.querySelector('.gf-climate-strip')){watch.disconnect();start()}
+if(document.querySelector('.gf-header-climate')){watch.disconnect();refresh()}
 })();
