@@ -46,12 +46,12 @@ const store={
  }catch(e){console.warn('Local verification import was skipped',e)}
  return snapshot})();try{return await loading}finally{loading=null}},
  invalidate(){snapshot=null},
- async createBatch(payload,count){
+ async createBatch(payload,count,verifyOnCreate=false){
   const existing=await rows('batch_items');
   const prefix=payload.batch_id+'-';
   const offset=existing.reduce((max,item)=>{const id=String(item.container_id||'');const suffix=id.startsWith(prefix)?id.slice(prefix.length):'';return /^\d+$/.test(suffix)?Math.max(max,Number(suffix)):max},0);
   const {data:p,error}=await q().from('batches').insert([payload]).select().single();if(error)throw error;
-  const newItems=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${offset+i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{...window.GFProduction.defaults},stage_history:[]}));
+  const newItems=Array.from({length:count},(_,i)=>({batch_id:p.id,container_id:`${payload.batch_id}-${offset+i+1}`,strain:payload.strain,date:payload.date,stage:'Grain Spawn',status:'Active',container:payload.container||'Jar',substrate:payload.substrate||null,notes:payload.notes||null,grain_started_on:payload.date,current_stage_started_on:payload.date,target_days:payload.target_days||{...window.GFProduction.defaults},stage_history:[],inventory_verification:verifyOnCreate?'verified':'unverified'}));
   const ins=await q().from('batch_items').insert(newItems);if(ins.error){await q().from('batches').delete().eq('id',p.id);throw ins.error}this.invalidate();return p;
  },
  async deleteContainer(id){const snap=await this.refresh(true),x=snap.containers.find(v=>String(v.itemId)===String(id));if(!x||x.isLegacy)throw Error('Individual record required');if(snap.harvests.some(h=>String(h.batch_pk)===String(x.parentId)||h.batch_id===x.parentBatchId))throw Error('Batch has harvest history; archive instead.');if(snap.items.filter(v=>String(v.batch_id)===String(x.parentId)).length<=1)throw Error('Last container in batch: archive instead to preserve parent history and prevent legacy placeholders.');const {data,error}=await q().from('batch_items').delete().eq('id',id).select('id').single();if(error)throw error;this.invalidate();return data},
