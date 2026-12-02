@@ -16,7 +16,7 @@ function header(data){
  const kpis=[['BATCHES','',c.batches,'batches'],['JARS','🫙',c.jars,'jars'],['BAGS','🟫',c.bags,'bags'],['FRUITING','🍄',c.fruiting,'fruiting']];
  host.innerHTML=`<header class="site-header">
  <div class="brand-row"><div class="brand"><a class="brand-home-link" href="${href('home')}" aria-label="Garnish Farms home"><h1>Garnish Farms – Mushrooms</h1></a><div class="sync"><i class="dot"></i><span>Cloud Synced · ${data.parents.length} batches</span></div></div>
- <div class="head-actions"><a class="btn outline" href="${href('settings')}">Settings</a><a class="btn" href="${href('home')}">Home</a></div></div>
+ <div class="head-actions"><a class="btn outline" href="${href('settings')}">Settings</a></div></div>
  <div class="gf-header-climate" aria-live="polite"><span class="gf-header-climate-readings">AeroStream · Loading sensors…</span><span class="gf-header-climate-updated"></span><a href="sensor-details.html">Sensor Details</a></div><div class="kpis">${kpis.map(([n,icon,v,p])=>`<a class="kpi ${page===p?'active':''}" href="${href(p)}" aria-current="${page===p?'page':'false'}"><span>${n}</span><strong>${icon?`<i class="kpi-icon" aria-hidden="true">${icon}</i>`:''}<b>${v}</b></strong></a>`).join('')}</div>
  <div class="actions-row"><a class="btn" href="${href('new-batch')}">+ New Batch</a><a class="btn harvest-btn" href="${href('harvest')}">Harvest</a><a class="yield-pill" href="${href('yield')}">Total Farm Yield<strong>${yieldLbs.toFixed(1)} lbs</strong></a></div>
  <nav class="strain-nav" aria-label="Filter by strain"><a class="strain-filter-all ${selected?'':'active'}" href="${filterHref('')}">All strains</a>
