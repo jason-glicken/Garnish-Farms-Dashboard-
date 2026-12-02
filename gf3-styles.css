@@ -504,3 +504,17 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .site-header .actions-row{margin-top:5px;gap:5px}
 .site-header .actions-row>.btn,.site-header .actions-row>.yield-pill{min-height:40px;padding:4px 5px;border-radius:10px}
 @media(max-width:480px){.site-header .gf-header-climate{padding:5px 8px;gap:2px 7px}.site-header .gf-header-climate-readings{font-size:11px}.site-header .gf-header-climate a{font-size:10px}}
+
+/* Compact mobile-first header v3: preserve readable, tappable controls */
+.site-header{padding-top:5px;padding-bottom:5px}
+.site-header .brand-row{min-height:36px;gap:7px}
+.site-header .sync{margin-top:1px;line-height:1.15}
+.site-header .gf-header-climate{flex-wrap:nowrap;gap:6px;margin:3px 0 1px;padding:5px 8px;min-height:28px;overflow:hidden}
+.site-header .gf-header-climate-readings{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:11px}
+.site-header .gf-header-climate-updated{flex:0 0 auto;white-space:nowrap;font-size:10px}
+.site-header .gf-header-climate a{flex:0 0 auto;margin-left:auto;font-size:10px}
+.site-header .kpis{gap:4px;margin-top:4px}
+.site-header .kpi{min-height:36px;padding:2px 3px;gap:0;border-radius:9px}
+.site-header .actions-row{gap:4px;margin-top:4px}
+.site-header .actions-row>.btn,.site-header .actions-row>.yield-pill{min-height:37px;padding:3px 4px;border-radius:9px}
+@media(max-width:390px){.site-header .gf-header-climate{flex-wrap:wrap;gap:2px 7px}.site-header .gf-header-climate-readings{flex:1 1 100%}.site-header .gf-header-climate-updated{font-size:10px}.site-header .gf-header-climate a{margin-left:auto}}
