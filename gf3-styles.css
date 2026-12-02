@@ -493,3 +493,14 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .gf-header-climate-updated{color:#68736b;font-size:11px}
 .gf-header-climate a{color:#285f39;text-decoration:underline;font-size:11px;margin-left:auto}
 @media(max-width:480px){.gf-header-climate{gap:2px 9px;padding:4px 10px;font-size:11px}.gf-header-climate-updated,.gf-header-climate a{font-size:10px}}
+
+/* Stable shared header: compact climate strip and controls */
+.site-header .gf-header-climate{display:flex!important;visibility:visible!important;align-items:center;flex-wrap:wrap;gap:3px 10px;margin:5px 0 2px;padding:6px 10px;background:#fff;border:1px solid #e1e7e1;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.025);line-height:1.25}
+.site-header .gf-header-climate-readings{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.site-header .gf-header-climate-updated{font-size:10px;color:#6a766d}
+.site-header .gf-header-climate a{font-size:11px;color:#285f39;margin-left:auto;white-space:nowrap}
+.site-header .kpis{margin-top:5px;gap:5px}
+.site-header .kpi{min-height:41px;padding:3px 3px;gap:1px;border-radius:10px}
+.site-header .actions-row{margin-top:5px;gap:5px}
+.site-header .actions-row>.btn,.site-header .actions-row>.yield-pill{min-height:40px;padding:4px 5px;border-radius:10px}
+@media(max-width:480px){.site-header .gf-header-climate{padding:5px 8px;gap:2px 7px}.site-header .gf-header-climate-readings{font-size:11px}.site-header .gf-header-climate a{font-size:10px}}
