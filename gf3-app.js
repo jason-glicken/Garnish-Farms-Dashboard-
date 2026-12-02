@@ -99,7 +99,7 @@ function home(d){
  const activities=recentActivities(d,d.containers);
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
   +`<section class="home-batches-section">${sections.replace(/<\/section>\s*$/, '<div class="ipad-fruiting-activity">'+U.panel('Recent Activity',activities,'Five most recent record/day groups')+'</div></section>')}</section>`
-  +U.panel(filterStrain?'Production Stage Breakdown':'Strain Breakdown',filterStrain?stageDonut(rows):donut(rows),filterStrain?'Jars, bags, and fruiting for this strain':'Active containers by strain')
+  +`<div class="home-strain-overview">${U.panel(filterStrain?'Production Stage Breakdown':'Strain Breakdown',filterStrain?stageDonut(rows):donut(rows),filterStrain?'Jars, bags, and fruiting for this strain':'Active containers by strain')}${U.panel('Strain Summary & Inventory',strainInventory(rows),'Active jars, bags, and fruiting by strain')}</div>`
   +calendar
   +`<div class="standard-home-activity">${U.panel('Recent Activity',activities,'Five most recent record/day groups')}</div>`;
 }
