@@ -13,9 +13,9 @@ function display(root,result){
  const r=chosen?.readings||{};
  const pick=(...keys)=>keys.map(k=>r[k]).find(v=>v!==null&&v!==undefined)??null;
  const type=chosen===humid?'humid':'controller';
- const t=type==='humid'?pick('pTemp','inTemp'):pick('inTemp','pTemp');
- const h=type==='humid'?pick('pHumi','inHumi'):pick('inHumi','pHumi');
- const v=type==='humid'?pick('pVpd','inVpd'):pick('inVpd','pVpd');
+ const t=type==='humid'?pick('pTemp','inTemp'):pick('pTemp','inTemp');
+ const h=type==='humid'?pick('pHumi','inHumi'):pick('pHumi','inHumi');
+ const v=type==='humid'?pick('pVpd','inVpd'):pick('pVpd','inVpd');
  const header=document.querySelector('.gf-header-climate');
  if(header){const line=header.querySelector('.gf-header-climate-readings'),updated=header.querySelector('.gf-header-climate-updated');if(line)line.textContent=chosen?.hasData?'🌡 '+metric(t,'temp')+'°F · 💧 '+metric(h,'humidity')+'% · VPD '+metric(v,'vpd')+' kPa':'AeroStream · No readings';if(updated)updated.textContent='Updated '+new Date(result.checkedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
  if(!root)return;
@@ -33,6 +33,8 @@ async function start(){
 let busy=false;const refresh=async()=>{if(busy)return;busy=true;try{await start()}finally{busy=false}};
 document.addEventListener('gf:dashboard-ready',refresh);
 setInterval(()=>{if(!document.hidden)refresh()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('pageshow',refresh);
 const watch=new MutationObserver(()=>{if(document.querySelector('.gf-header-climate')){watch.disconnect();refresh()}});
 watch.observe(document.documentElement,{childList:true,subtree:true});
 if(document.querySelector('.gf-header-climate')){watch.disconnect();refresh()}
