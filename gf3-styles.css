@@ -518,3 +518,18 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .site-header .actions-row{gap:4px;margin-top:4px}
 .site-header .actions-row>.btn,.site-header .actions-row>.yield-pill{min-height:37px;padding:3px 4px;border-radius:9px}
 @media(max-width:390px){.site-header .gf-header-climate{flex-wrap:wrap;gap:2px 7px}.site-header .gf-header-climate-readings{flex:1 1 100%}.site-header .gf-header-climate-updated{font-size:10px}.site-header .gf-header-climate a{margin-left:auto}}
+
+/* Header refinement: quiet counts, top-right settings, unified strain selector */
+.site-header .head-actions{margin-left:auto;align-self:flex-start}
+.site-header .head-actions .btn{min-height:29px;padding:4px 9px;border:1px solid #dce5dc;border-radius:8px;background:#fff;color:#355b3a;font-size:11px;font-weight:600}
+.site-header .kpi strong,.site-header .kpi strong b{font-size:13px;font-weight:500;line-height:1.15}
+.site-header .kpi .kpi-icon{font-size:11px}
+.site-header .kpi span{font-size:9px;font-weight:600}
+.site-header .kpi{min-height:32px}
+.site-header .strain-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:7px;padding:5px;background:#fff;border:1px solid #e1e7e1;border-radius:12px;box-shadow:0 1px 4px #1d39200b;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.site-header .strain-nav::-webkit-scrollbar{display:none}
+.site-header .strain-nav a{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:30px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#56645a;font-size:11px;font-weight:600;white-space:nowrap;box-shadow:none;text-decoration:none}
+.site-header .strain-nav a:not(.strain-filter-all)::before{content:'';display:inline-block;flex:0 0 auto;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--strain-color,#6d7a70)}
+.site-header .strain-nav a.active{background:#edf4ed;border-color:#d8e6d7;color:#234d2d;font-weight:750;box-shadow:none;text-decoration:none}
+.site-header .strain-nav a.active:not(.strain-filter-all){background:var(--strain-bg,#edf4ed);border-color:var(--strain-color,#d8e6d7)}
+.site-header .strain-nav a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
