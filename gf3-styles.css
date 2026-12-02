@@ -474,3 +474,12 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .gf-audit-action:disabled{opacity:.65;cursor:default}
 .gf-audit-unresolved{background:#fff;color:#65716a;border-color:#d6ddd7}
 @media(max-width:540px){.gf-audit-row{flex-wrap:wrap;gap:6px}.gf-audit-row>a,.gf-audit-id{flex:1 1 45%}.gf-audit-date{font-size:.7rem}.gf-audit-actions{width:100%;justify-content:flex-end}.gf-audit-children{padding-left:12px}}
+
+/* Read-only VIVOSUN microclimate preview; no live values until connected. */
+.gf-climate-strip{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.gf-climate-heading,.gf-climate-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gf-climate-heading strong{font-size:14px}.gf-climate-status,.gf-climate-footer small{font-size:11px;color:var(--muted)}
+.gf-climate-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.gf-climate-metrics>div{background:#f5f8f4;border-radius:10px;text-align:center;padding:9px 3px}
+.gf-climate-metrics small{display:block;font-size:11px;color:#647368}.gf-climate-metrics b{display:block;font-size:21px;line-height:1.5;font-variant-numeric:tabular-nums}.gf-climate-metrics b span{font-size:12px;font-weight:500}
+.gf-climate-footer a{font-size:12px;font-weight:600}
