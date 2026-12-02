@@ -638,3 +638,11 @@ body{padding-top:var(--gf-header-height,190px)}
  #app .home-strain-left{display:flex;flex-direction:column;gap:12px}
  #app .home-strain-left > .panel{margin:0;min-width:0}
 }
+
+/* Left-aligned, clearly grouped production summary text. */
+@media (min-width:980px) and (orientation:landscape) and (pointer:coarse){
+ #app .home-batches-section .home-batches-heading{text-align:left}
+ #app .ipad-collapsible-stage .ipad-stage-summary{text-align:left!important;width:100%;max-width:none}
+ #app .ipad-collapsible-stage .stage-summary-line{text-align:left;display:block}
+ #app .ipad-collapsible-stage .stage-summary-label{font-weight:500;margin-top:6px}
+}
