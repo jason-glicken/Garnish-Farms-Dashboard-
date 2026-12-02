@@ -546,3 +546,18 @@ body{padding-top:var(--gf-header-height,190px)}
 .site-header .header-yield span{font-size:9px;font-weight:500;color:#69766b}
 .site-header .header-yield strong{font-size:11px;font-weight:650;color:var(--green);font-variant-numeric:tabular-nums}
 @media(max-width:390px){.site-header .head-actions .btn{padding:5px 6px;font-size:10px}.site-header .header-yield{min-width:54px;padding:3px 5px}}
+
+/* Header spacing polish: matching actions and slim KPI/yield/filter cards */
+.site-header .head-actions .btn,.site-header .head-actions .header-new-batch,.site-header .head-actions .btn.outline{height:32px;min-height:32px;padding:0 10px;border:1px solid #bfd4b8;border-radius:9px;font-size:11px;font-weight:650;line-height:1;box-shadow:none}
+.site-header .head-actions .btn.outline{border-color:#dce5dc;background:#fff;color:#355b3a}
+.site-header .kpi{flex-direction:row;gap:5px;min-height:33px;padding:4px 5px}
+.site-header .kpi .kpi-label{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:10px;letter-spacing:0;font-weight:600;white-space:nowrap}
+.site-header .kpi .kpi-icon{font-size:12px;line-height:1}
+.site-header .kpi strong,.site-header .kpi strong b{font-size:13px;font-weight:550}
+.site-header .header-filter-row{align-items:center;margin-top:4px;gap:5px}
+.site-header .header-filter-row .strain-nav{height:34px;min-height:34px;padding:2px 4px;align-items:center;border-radius:9px}
+.site-header .header-filter-row .strain-nav a{min-height:27px;padding:4px 8px;font-size:11px}
+.site-header .header-yield{height:34px;min-height:34px;min-width:62px;padding:2px 5px;gap:0;border-radius:9px}
+.site-header .header-yield span{font-size:9px;line-height:1.1}
+.site-header .header-yield strong{font-size:11px;line-height:1.15}
+@media(max-width:390px){.site-header .kpi{gap:3px;padding:3px}.site-header .kpi .kpi-label{font-size:9px;gap:2px}.site-header .kpi strong,.site-header .kpi strong b{font-size:12px}.site-header .head-actions .btn,.site-header .head-actions .header-new-batch,.site-header .head-actions .btn.outline{padding:0 7px;font-size:10px}}
