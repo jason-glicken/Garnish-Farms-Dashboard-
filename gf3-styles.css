@@ -561,3 +561,23 @@ body{padding-top:var(--gf-header-height,190px)}
 .site-header .header-yield span{font-size:9px;line-height:1.1}
 .site-header .header-yield strong{font-size:11px;line-height:1.15}
 @media(max-width:390px){.site-header .kpi{gap:3px;padding:3px}.site-header .kpi .kpi-label{font-size:9px;gap:2px}.site-header .kpi strong,.site-header .kpi strong b{font-size:12px}.site-header .head-actions .btn,.site-header .head-actions .header-new-batch,.site-header .head-actions .btn.outline{padding:0 7px;font-size:10px}}
+
+/* Landscape iPad production workspace. Phone and portrait layouts unchanged. */
+@media (min-width: 980px) and (orientation: landscape) and (pointer: coarse) {
+  body { overflow-x: hidden; }
+  main#app { width: min(100% - 32px, 1540px); max-width: 1540px; margin-inline: auto; }
+  #app .home-batches-section { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:12px; margin:10px 0 16px; }
+  #app .home-batches-section .home-stage-section { min-width:0; margin:0; padding:12px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+  #app .home-batches-section .home-batches-heading h3 { font-size:15px; }
+  #app .home-batches-section .home-batch-card { min-width:0; }
+  #app .home-batches-section .home-batch-summary { min-width:0; }
+  #app .home-batches-section .home-batch-summary > * { min-width:0; }
+  #app .home-batches-section .home-batch-date { min-width:0; }
+  #app .home-batches-section .home-batch-harvest { min-width:0; }
+  #app .home-batches-section .home-batch-date b { overflow-wrap:anywhere; }
+  #app .home-batches-section .home-container-row { min-width:0; }
+  #app .home-batches-section .home-container-main { min-width:0; }
+  #app:has(.home-batches-section) > .panel { min-width:0; }
+  #app .strain-timeline { width:100%; }
+  #app .strain-timeline-row { min-width:0; }
+}
