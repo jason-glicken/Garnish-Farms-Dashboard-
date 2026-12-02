@@ -11,7 +11,7 @@ function header(data){
  if(activeMeta){document.documentElement.style.setProperty('--active-strain-color',activeMeta.color);document.documentElement.style.setProperty('--active-strain-bg',activeMeta.bg);document.documentElement.dataset.activeStrain=activeStrain}
  else{document.documentElement.style.removeProperty('--active-strain-color');document.documentElement.style.removeProperty('--active-strain-bg');delete document.documentElement.dataset.activeStrain}
  const scopedContainers=selected?data.containers.filter(x=>x.strain===selected):data.containers,scopedParents=selected?data.parents.filter(x=>x.strain===selected):data.parents,scopedHarvests=selected?data.harvests.filter(x=>x.strain===selected):data.harvests;const rows=data.containers.filter(P.active),c=P.counts(rows),yieldLbs=data.harvests.reduce((n,h)=>n+Number(h.weight_lbs||0),0);
- const filterHref=name=>{const q=new URLSearchParams();q.set('page','home');if(name)q.set('filter',name);if(releaseVersion)q.set('v',releaseVersion);return 'index.html?'+q.toString()};
+ const filterHref=name=>{const q=new URLSearchParams();const destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home';q.set('page',destination);if(name)q.set('filter',name);if(releaseVersion)q.set('v',releaseVersion);return 'index.html?'+q.toString()};
  const host=document.querySelector('#gf-header');if(!host)return;
  const kpis=[['BATCHES','',c.batches,'batches'],['JARS','🫙',c.jars,'jars'],['BAGS','🟫',c.bags,'bags'],['FRUITING','🍄',c.fruiting,'fruiting']];
  host.innerHTML=`<header class="site-header">
