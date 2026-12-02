@@ -613,3 +613,10 @@ body{padding-top:var(--gf-header-height,190px)}
  #app .ipad-collapsible-stage:not([open]) .ipad-collapse-chevron{transform:rotate(-90deg)}
  #app .ipad-collapsible-stage:not([open]){padding-bottom:10px}
 }
+
+/* Independent, top-aligned collapsible stage cards avoid empty column gaps. */
+@media (min-width:980px) and (orientation:landscape) and (pointer:coarse){
+ #app .home-batches-section{align-items:start;grid-auto-rows:min-content}
+ #app .home-batches-section .home-stage-section{align-self:start}
+ #app .home-batches-section .ipad-stage-summary{display:block;font-size:11px;line-height:1.5;text-align:right;font-weight:500;max-width:100%;overflow-wrap:break-word}
+}
