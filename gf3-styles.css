@@ -600,3 +600,16 @@ body{padding-top:var(--gf-header-height,190px)}
  #app .home-strain-overview .table-wrap{max-width:100%;overflow-x:auto}
  #app .home-strain-overview .strain-table{width:100%}
 }
+
+/* Native disclosure headings for compact iPad production sections. */
+.ipad-collapsible-stage > summary{list-style:none}
+.ipad-collapsible-stage > summary::-webkit-details-marker{display:none}
+.ipad-collapse-chevron{display:none;font-style:normal}
+@media (min-width:980px) and (orientation:landscape) and (pointer:coarse){
+ #app .ipad-collapsible-stage > summary{cursor:pointer;align-items:center;min-height:36px;margin-bottom:0}
+ #app .ipad-collapsible-stage > summary:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+ #app .ipad-collapsible-stage[open] > summary{margin-bottom:8px}
+ #app .ipad-collapse-chevron{display:inline-block;margin-left:5px;transition:transform .15s ease}
+ #app .ipad-collapsible-stage:not([open]) .ipad-collapse-chevron{transform:rotate(-90deg)}
+ #app .ipad-collapsible-stage:not([open]){padding-bottom:10px}
+}
