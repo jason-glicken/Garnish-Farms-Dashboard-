@@ -93,7 +93,7 @@ function home(d){
   }).join('');
   return `<details class="home-batch-card"><summary class="home-batch-summary">${summary.replace(/^<summary class="home-batch-summary">|<\/summary>$/g,'')}</summary><div class="home-batch-expanded">${batchDetails}</div></details>`;
  }).join('')||'<div class="empty">No production batches yet.</div>';
- return `<section class="home-stage-section"><div class="home-batches-heading"><h3>${icon} ${label}</h3><span>${sectionRows.length} active</span></div>${sectionRows.length?groups:'<p class="muted">No active containers.</p>'}</section>`;
+ return stage==='Fruiting'?`<section class="home-stage-section"><div class="home-batches-heading"><h3>${icon} ${label}</h3><span>${sectionRows.length} active</span></div>${sectionRows.length?groups:'<p class="muted">No active containers.</p>'}</section>`:`<details class="home-stage-section ipad-collapsible-stage" data-stage="${stage}" open><summary class="home-batches-heading"><h3>${icon} ${label}</h3><span>${sectionRows.length} active <i class="ipad-collapse-chevron" aria-hidden="true">⌄</i></span></summary><div class="ipad-stage-content">${sectionRows.length?groups:'<p class="muted">No active containers.</p>'}</div></details>`;
  }).join('');
  const calendar=U.panel('Production Calendar',calendarBody(rows,'home'),'Upcoming stage dates and care tasks');
  const activities=recentActivities(d,d.containers);
@@ -301,6 +301,7 @@ async function navigate(url,{pop=false}={}){
    head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home',next=new URL('index.html',location.href);next.searchParams.set('page',destination);if(name)next.searchParams.set('filter',name);el.href=next.pathname.split('/').pop()+next.search;const active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
    const home=head.querySelector('.brand-home-link');if(home)home.href=GFUI.href('home');
   }
+  if(window.matchMedia('(min-width:980px) and (orientation:landscape) and (pointer:coarse)').matches){app.querySelectorAll('.ipad-collapsible-stage').forEach(el=>{const key='gf-ipad-stage-'+el.dataset.stage;el.open=sessionStorage.getItem(key)==='open';el.addEventListener('toggle',()=>sessionStorage.setItem(key,el.open?'open':'closed'))})}
   document.dispatchEvent(new Event('gf:dashboard-ready'));
   const id=params.get('id'),record=id?document.getElementById('record-'+id):null;
   if(record)record.scrollIntoView({block:'center'});else window.scrollTo({top:0,behavior:'instant'});
