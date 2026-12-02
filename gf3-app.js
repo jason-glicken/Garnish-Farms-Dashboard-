@@ -211,7 +211,7 @@ function stageSortedCards(rows,stage){
  selected.forEach(x=>{const key=String(x.parentId||x.parentBatchId||x.itemId);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
  const date=x=>String(x.date||x.created_at||P.stageStart(x,stage)||'').slice(0,10);
  return [...groups.values()].sort((a,b)=>date(b[0]).localeCompare(date(a[0]))||String(a[0].parentBatchId||'').localeCompare(String(b[0].parentBatchId||''))).map(group=>{
-  group.sort((a,b)=>String(a.itemId||'').localeCompare(String(b.itemId||''),undefined,{numeric:true}));const first=group[0];
+  group.sort((a,b)=>(Number(a.unitIndex)||Number(String(a.container_id||'').match(/-(\d+)$/)?.[1])||0)-(Number(b.unitIndex)||Number(String(b.container_id||'').match(/-(\d+)$/)?.[1])||0));const first=group[0];
   return '<section class="stage-batch-group"><div class="stage-batch-heading"><b>'+esc(first.parentBatchId||first.batch_id||'Batch')+'</b><small>'+P.fmt(first.date||first.created_at)+' · '+esc(first.strain)+' · '+group.length+' container'+(group.length===1?'':'s')+'</small></div>'+U.cards(group)+'</section>';
  }).join('')||'<p class="muted">No active containers in this stage.</p>';
 }
