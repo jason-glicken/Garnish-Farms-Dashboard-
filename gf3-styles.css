@@ -662,3 +662,5 @@ body{padding-top:var(--gf-header-height,190px)}
 
 .activity-all-link{text-align:right;margin:-3px 0 8px;font-size:12px}.activity-all-link a{color:var(--green);font-weight:600;text-decoration:none}.activity-all-link a:hover{text-decoration:underline}
 @media (min-width:980px) and (orientation:landscape) and (pointer:coarse){#app .home-strain-left .home-activity-list{max-height:290px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+
+.new-batch-verify{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:13px}.new-batch-verify input{width:17px;height:17px;flex:none}
