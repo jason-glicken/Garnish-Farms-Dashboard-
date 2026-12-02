@@ -483,3 +483,6 @@ tr.strain-accent>td:first-child{border-inline-start:4px solid var(--strain-color
 .gf-climate-metrics>div{background:#f5f8f4;border-radius:10px;text-align:center;padding:9px 3px}
 .gf-climate-metrics small{display:block;font-size:11px;color:#647368}.gf-climate-metrics b{display:block;font-size:21px;line-height:1.5;font-variant-numeric:tabular-nums}.gf-climate-metrics b span{font-size:12px;font-weight:500}
 .gf-climate-footer a{font-size:12px;font-weight:600}
+
+/* VIVOSUN account connection form */
+#vivosun-connect-form{display:grid;gap:8px;margin:12px 0}#vivosun-connect-form[hidden],#vivosun-disconnect[hidden]{display:none}#vivosun-connect-form label{font-size:12px;font-weight:600}#vivosun-connect-form input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white}.gf-vivosun-actions{margin-top:5px}#vivosun-status{font-size:13px}
