@@ -329,6 +329,8 @@ document.addEventListener('click',event=>{
  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=='_self'||link.hasAttribute('download'))return;
  const url=new URL(link.href,location.href);
  if(url.origin!==location.origin||url.pathname!==new URL('index.html',location.href).pathname)return;
+ // Experimental is a dedicated view: use a full page navigation so the persistent header cannot retain a stale inventory route.
+ if(link.closest('#gf-header .strain-nav')&&(/Experimental/i.test(link.textContent||'')||url.searchParams.get('page')==='experiments')){event.preventDefault();const direct=new URL('index.html',location.href);direct.searchParams.set('page','experiments');direct.searchParams.set('v','20261204-experimental-direct');location.assign(direct.href);return;}
  // The header persists across client-side routes: always derive ribbon destination from the CURRENT section.
  if(link.closest('#gf-header .strain-nav')&&url.searchParams.get('page')!=='experiments'){const requested=url.searchParams.get('filter')||'';const destination=['jars','bags','fruiting','batches','yield'].includes(page)?page:'home';url.search=new URLSearchParams({page:destination}).toString();if(requested)url.searchParams.set('filter',requested);}
  event.preventDefault();navigate(url.href).catch(e=>{console.error('Dashboard navigation failed',e);location.assign(url.href)});
