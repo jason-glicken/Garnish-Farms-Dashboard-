@@ -314,7 +314,7 @@ async function navigate(url,{pop=false}={}){
   const head=document.querySelector('#gf-header .site-header');
   if(head){
    head.querySelectorAll('.kpi').forEach(el=>{const u=new URL(el.href,location.href),destination=u.searchParams.get('page'),active=destination===page;el.href=GFUI.href(destination);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'page':'false')});
-   head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href),name=u.searchParams.get('filter')||'',destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home',next=new URL('index.html',location.href);next.searchParams.set('page',destination);if(name)next.searchParams.set('filter',name);el.href=next.pathname.split('/').pop()+next.search;const active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
+   head.querySelectorAll('.strain-nav a').forEach(el=>{const u=new URL(el.href,location.href);if(u.searchParams.get('page')==='experiments'){el.href=GFUI.href('experiments',{filter:''});el.classList.toggle('active',page==='experiments');el.setAttribute('aria-current',page==='experiments'?'page':'false');return;}const name=u.searchParams.get('filter')||'',destination=['home','jars','bags','fruiting','batches','yield'].includes(page)?page:'home',next=new URL('index.html',location.href);next.searchParams.set('page',destination);if(name)next.searchParams.set('filter',name);el.href=next.pathname.split('/').pop()+next.search;const active=name===(strain||filterStrain);el.classList.toggle('active',active);el.setAttribute('aria-current',active?'true':'false')});
    const home=head.querySelector('.brand-home-link');if(home)home.href=GFUI.href('home');
   }
   initIpadStages();
@@ -330,7 +330,7 @@ document.addEventListener('click',event=>{
  const url=new URL(link.href,location.href);
  if(url.origin!==location.origin||url.pathname!==new URL('index.html',location.href).pathname)return;
  // The header persists across client-side routes: always derive ribbon destination from the CURRENT section.
- if(link.closest('#gf-header .strain-nav')){const requested=url.searchParams.get('filter')||'';const destination=['jars','bags','fruiting','batches','yield'].includes(page)?page:'home';url.search=new URLSearchParams({page:destination}).toString();if(requested)url.searchParams.set('filter',requested);}
+ if(link.closest('#gf-header .strain-nav')&&url.searchParams.get('page')!=='experiments'){const requested=url.searchParams.get('filter')||'';const destination=['jars','bags','fruiting','batches','yield'].includes(page)?page:'home';url.search=new URLSearchParams({page:destination}).toString();if(requested)url.searchParams.set('filter',requested);}
  event.preventDefault();navigate(url.href).catch(e=>{console.error('Dashboard navigation failed',e);location.assign(url.href)});
 });
 window.addEventListener('popstate',()=>navigate(location.href,{pop:true}).catch(e=>console.error(e)));
