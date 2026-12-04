@@ -324,7 +324,8 @@ async function navigate(url,{pop=false}={}){
   return true;
  }finally{navigating=false}
 }
-document.addEventListener('submit',async event=>{const form=event.target.closest('.experiment-notes-form');if(!form)return;event.preventDefault();const id=form.dataset.experimentId,button=form.querySelector('button[type="submit"]'),status=form.querySelector('.experiment-save-status'),notes=form.elements.notes.value.trim();if(!id){status.textContent='Unable to identify container';return;}button.disabled=true;status.textContent='Saving…';try{await GF.store.updateContainer(id,{notes:'[EXPERIMENTAL BATCH]'+(notes?'\\n'+notes:'')});status.textContent='Saved';}catch(error){status.textContent='Could not save: '+error.message;}finally{button.disabled=false;}});\ndocument.addEventListener('click',event=>{
+document.addEventListener('submit',async event=>{const form=event.target.closest('.experiment-notes-form');if(!form)return;event.preventDefault();const id=form.dataset.experimentId,button=form.querySelector('button[type="submit"]'),status=form.querySelector('.experiment-save-status'),notes=form.elements.notes.value.trim();if(!id){status.textContent='Unable to identify container';return;}button.disabled=true;status.textContent='Saving…';try{await GF.store.updateContainer(id,{notes:'[EXPERIMENTAL BATCH]'+(notes?'\n'+notes:'')});status.textContent='Saved';}catch(error){status.textContent='Could not save: '+error.message;}finally{button.disabled=false;}});
+document.addEventListener('click',event=>{
  const link=event.target.closest('a[href]');
  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target&&link.target!=='_self'||link.hasAttribute('download'))return;
  const url=new URL(link.href,location.href);
