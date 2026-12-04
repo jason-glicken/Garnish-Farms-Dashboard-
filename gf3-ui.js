@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const P=window.GFProduction,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const strains=[['Blue Oyster','#2458bd','#eef4ff'],["Lion's Mane",'#59616d','#f1f3f6'],['Shiitake','#7139b8','#f5efff'],['Maitake','#28733b','#eaf5eb'],['Pink Oyster','#c12578','#fcebf5'],['Chestnut','#ae3c20','#fff0e7'],['Golden Teacher','#e9b521','#fff7d6'],['Pioppino','#007f86','#e4f5f5'],['Reishi','#b51d38','#fcebf0']];
+const strains=[['Blue Oyster','#2458bd','#eef4ff'],["Lion's Mane",'#59616d','#f1f3f6'],['Shiitake','#7139b8','#f5efff'],['Maitake','#28733b','#eaf5eb'],['Pink Oyster','#c12578','#fcebf5'],['Chestnut','#ae3c20','#fff0e7'],['Golden Teacher','#e9b521','#fff7d6'],['Pioppino','#007f86','#e4f5f5'],['Reishi','#b51d38','#fcebf0'],['Unknown','#475569','#e2e8f0']];
 const strainMeta=Object.fromEntries(strains.map(([name,color,bg])=>[name,{color,bg}]));
 const strainStyle=name=>{const m=strainMeta[name]||{color:'#64748b',bg:'#f1f5f9'};return `--strain-color:${m.color};--strain-bg:${m.bg}`};
 const releaseVersion=new URL(document.currentScript.src).searchParams.get('v');
