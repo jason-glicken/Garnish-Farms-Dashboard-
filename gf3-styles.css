@@ -688,4 +688,4 @@ body{padding-top:var(--gf-header-height,190px)}
 #identityForm input[type=date] { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
 
 /* Experimental batches retain their strain accent with a subtle distinct surface. */
-.record.is-experimental { background:#f5f5f7; }
+.record.is-experimental { background:#eeeeF2 !important; }
