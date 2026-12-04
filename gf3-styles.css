@@ -686,3 +686,6 @@ body{padding-top:var(--gf-header-height,190px)}
 #identityForm .field { display:flex; flex-direction:column; min-width:0; max-width:100%; }
 #identityForm .field input, #identityForm .field select { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
 #identityForm input[type=date] { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none; }
+
+/* Experimental batches retain their strain accent with a subtle distinct surface. */
+.record.is-experimental { background:#f5f5f7; }
