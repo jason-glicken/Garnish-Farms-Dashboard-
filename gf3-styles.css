@@ -689,3 +689,5 @@ body{padding-top:var(--gf-header-height,190px)}
 
 /* Experimental batches retain their strain accent with a subtle distinct surface. */
 .record.is-experimental { background:#eeeeF2 !important; }
+
+@media(max-width:700px){.mobile-production-snapshot{display:block!important;margin:8px 0 14px}.mobile-production-stage:active{background:#f1f5f9!important}}
