@@ -104,7 +104,7 @@ function home(d){
  const calendar=U.panel('Production Calendar',calendarBody(rows,'home'),'Upcoming stage dates and care tasks');
  const activities=recentActivities(d,d.containers);
  return U.title('Production at a Glance',`${rows.length} active containers · ${new Set(rows.map(x=>x.parentId)).size} batches`)
-  +mobileSnapshot+`<section class="home-batches-section">${sections}</section>`
+  +mobileSnapshot+`<section class="home-batches-section mobile-hide-batch-details">${sections}</section>`
   +`<div class="home-strain-overview"><div class="home-strain-left">${U.panel(filterStrain?'Production Stage Breakdown':'Strain Breakdown',filterStrain?stageDonut(rows):donut(rows),filterStrain?'Jars, bags, and fruiting for this strain':'Active containers by strain')}${U.panel('Recent Activity',`<div class="activity-all-link"><a href="${U.href('activities')}">View all activity ›</a></div>${activities}`,'Latest eight activity groups')}</div>${U.panel('Strain Summary & Inventory',strainInventory(rows),'Active jars, bags, and fruiting by strain')}</div>`
   +U.panel('Batch Spacing & Next-Start Planning',homeBatchSpacing(rows),'Recorded production start intervals')
   +calendar;
