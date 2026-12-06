@@ -695,4 +695,4 @@ body{padding-top:var(--gf-header-height,190px)}
 @media(max-width:700px){.mobile-hide-batch-details{display:none!important}}
 
 /* Shake reminder visibility */
-.shake-alert{margin:10px 0;padding:10px 12px;border:1px solid #b8c8da;border-radius:8px;background:#eef5ff;color:#173c65;font-weight:600}.shake-alert-overdue{border-color:#d97777;background:#fff0f0;color:#9f1d1d}.shake-alert strong{font-weight:800}
+.shake-alert{margin:5px 0;padding:4px 9px;border:1px solid #b8c8da;border-radius:6px;background:#eef5ff;color:#173c65;font-size:.83rem;line-height:1.25;font-weight:600}.shake-alert-overdue{border-color:#d97777;background:#fff0f0;color:#9f1d1d}.shake-alert strong{font-weight:800}
