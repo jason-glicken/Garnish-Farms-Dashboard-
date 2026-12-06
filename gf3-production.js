@@ -15,7 +15,7 @@ const stage=x=>{let s=String(x?.stage||'Grain Spawn').toLowerCase();if(s.include
 const active=x=>!inactive.has(String(x?.status||'Active').toLowerCase())&&stage(x)!=='Harvested';
 const stageStart=(x,s)=>iso(x?.[keys[stages.indexOf(s)]])||(stage(x)===s?iso(x.current_stage_started_on)||iso(x.date):null);
 const start=x=>iso(x.current_stage_started_on)||stageStart(x,stage(x))||iso(x.date)||iso(x.created_at);
-const shakeDate=x=>{const direct=iso(x?.shake_on)||iso(x?.shaken_on)||iso(x?.shake_date);if(direct)return direct;const h=Array.isArray(x?.stage_history)?x.stage_history.slice().reverse().find(v=>String(v?.stage||'').toLowerCase()==='shake'||String(v?.event||'').toLowerCase()==='shake'):null;return iso(h?.date||h?.started_on)};
+const shakeDate=x=>{const direct=iso(x?.shake_on)||iso(x?.shaken_on)||iso(x?.shake_date);if(direct)return direct;const h=Array.isArray(x?.stage_history)?x.stage_history.slice().reverse().find(v=>(String(v?.stage||'').toLowerCase()==='shake'&&String(v?.event||'').toLowerCase()!=='shake-skipped')||String(v?.event||'').toLowerCase()==='shake'):null;return iso(h?.date||h?.started_on)};
 const originalTargets=x=>{const raw=x?.target_days||{},o={},baseline={...defaults};stages.forEach(s=>o[s]=Math.max(1,Number(raw[s]??baseline[s])||baseline[s]));return o};
 const targets=(x,settings)=>{
  let config=settings;
