@@ -32,6 +32,9 @@ function lifecycle(x,settings){const current=stage(x),t=targets(x,settings),toda
 function unitLabel(x){const raw=String(x.parentBatchId||x.parentLabel||x.batch_id||''),base=raw;const position=Math.max(1,Number(x.unitIndex)||1);return x.container_id?String(x.container_id):base?`${base}-${position}`:'Unassigned'}
 function counts(rows){const a=rows.filter(active);const jars=a.filter(x=>/jar/i.test(x.container||'')).length;const bags=a.filter(x=>/bag|block/i.test(x.container||'')).length;const unknown=a.filter(x=>!String(x.container||'').trim());return {batches:new Set(a.map(x=>String(x.parentId??x.batch_id??x.id))).size,jars:jars+unknown.filter(x=>stage(x)==='Grain Spawn').length,bags:bags+unknown.filter(x=>stage(x)==='Bulk Substrate').length,fruiting:a.filter(x=>stage(x)==='Fruiting').length,active:a.length,total:rows.length}}
 function forecast(rows,months=3){const end=add(today(),months*30);return rows.filter(active).map(x=>({item:x,lifecycle:lifecycle(x),nextStage:stage(x)==='Grain Spawn'?'Bulk Substrate':stage(x)==='Bulk Substrate'?'Fruiting':'Harvest review',due:add(start(x),targets(x)[stage(x)]||14)})).filter(x=>x.due&&x.due<=end).sort((a,b)=>a.due.localeCompare(b.due))}
+function shakeInterval(x){let cfg={};try{cfg=JSON.parse(localStorage.getItem('gf-shake-settings')||'{}')}catch{}const id=String(x?.itemId??x?.id??'');const value=cfg.overrides?.[id]??cfg.strains?.[x?.strain]??cfg.default??14;return Math.max(1,Math.min(90,Number(value)||14))}
+function shakeDue(x){const from=stageStart(x,'Grain Spawn')||iso(x?.date)||iso(x?.created_at);return from?add(from,shakeInterval(x)):null}
+function shakeSkipped(x){return (Array.isArray(x?.stage_history)?x.stage_history:[]).some(h=>String(h?.event||'').toLowerCase()==='shake-skipped')}
 function tasks(rows){
  const out=[];
  rows.filter(active).forEach(x=>{
@@ -39,13 +42,13 @@ function tasks(rows){
   out.push({item:x,stage:s,elapsed,limit,due:add(start(x),limit),action:s==='Grain Spawn'?'Review colonization / move to Bulk Substrate':s==='Bulk Substrate'?'Move to Fruiting':'Check fruiting and harvest readiness',overdue:elapsed!==null&&elapsed>=limit,kind:'stage'});
   const grainStart=stageStart(x,'Grain Spawn')||iso(x.date)||iso(x.created_at),shaken=shakeDate(x);
   // Shake is a day-14 milestone for an unshaken, active grain-spawn jar only.
-  if(!x.isLegacy&&s==='Grain Spawn'&&/jar/i.test(String(x.container||'Jar'))&&grainStart&&!shaken){
-   const due=add(grainStart,14),daysUntil=diff(today(),due),overdue=daysUntil!==null&&daysUntil<0,approaching=daysUntil!==null&&daysUntil>=0&&daysUntil<=3;
-   out.push({item:x,stage:'Grain Spawn',elapsed:Math.max(0,diff(grainStart)||0),limit:14,due,action:overdue?'Shake grain spawn · Overdue':daysUntil===0?'Shake grain spawn · Due today':approaching?'Shake grain spawn · Approaching':'Shake grain spawn',overdue,approaching,kind:'shake'});
+  if(!x.isLegacy&&s==='Grain Spawn'&&grainStart&&!shaken&&!shakeSkipped(x)){
+   const interval=shakeInterval(x),due=add(grainStart,interval),daysUntil=diff(today(),due),overdue=daysUntil!==null&&daysUntil<0,approaching=daysUntil!==null&&daysUntil>=0&&daysUntil<=3;
+   out.push({item:x,stage:'Grain Spawn',elapsed:Math.max(0,diff(grainStart)||0),limit:interval,due,action:overdue?'Shake grain spawn · Overdue':daysUntil===0?'Shake grain spawn · Due today':approaching?'Shake grain spawn · Approaching':'Shake grain spawn',overdue,approaching,kind:'shake'});
   }
  });
  return out.sort((a,b)=>(a.due||'').localeCompare(b.due||'')||(a.kind===b.kind?0:a.kind==='shake'?-1:1));
 }
 function groupByStrain(rows){const m=new Map();rows.forEach(x=>{const k=x.strain||'Unknown';if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
-window.GFProduction={stages,defaults,iso,date,today,fmt,add,diff,stage,active,stageStart,start,shakeDate,targets,lifecycle,unitLabel,counts,forecast,tasks,groupByStrain};
+window.GFProduction={shakeInterval,shakeDue,shakeSkipped,stages,defaults,iso,date,today,fmt,add,diff,stage,active,stageStart,start,shakeDate,targets,lifecycle,unitLabel,counts,forecast,tasks,groupByStrain};
 })();
