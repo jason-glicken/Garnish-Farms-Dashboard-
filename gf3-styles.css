@@ -709,3 +709,6 @@ body{padding-top:var(--gf-header-height,190px)}
 
 /* Timelines blend into the same soft strain shade as their parent cards. */
 .record[data-strain] .timeline-block{background:var(--strain-bg,#f8fafc);border:1px solid color-mix(in srgb,var(--strain-color,#94a3b8) 25%,transparent);box-shadow:none}
+
+/* Seamless tinted timelines: no outline against matching card background. */
+.record[data-strain] .timeline-block{border:none;box-shadow:none}
