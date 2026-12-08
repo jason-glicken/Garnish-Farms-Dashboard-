@@ -696,3 +696,10 @@ body{padding-top:var(--gf-header-height,190px)}
 
 /* Shake reminder visibility */
 .shake-alert{margin:5px 0;padding:4px 9px;border:1px solid #b8c8da;border-radius:6px;background:#eef5ff;color:#173c65;font-size:.83rem;line-height:1.25;font-weight:600}.shake-alert-overdue{border-color:#d97777;background:#fff0f0;color:#9f1d1d}.shake-alert strong{font-weight:800}
+
+/* Gentle strain tinting: retain distinct accent edges and legible content. */
+.site-header .strain-nav a:not(.strain-filter-all){background:var(--strain-bg,#f1f5f9);color:#26312b}
+.site-header .strain-nav a:not(.strain-filter-all).active{background:var(--strain-bg,#f1f5f9);border-color:var(--strain-color,#64748b);box-shadow:inset 0 0 0 1px var(--strain-color,#64748b)}
+.record[data-strain]{background:var(--strain-bg,#f8fafc)}
+.strain-accent:not(tr):not(.calendar-event),.panel .strain-accent:not(tr):not(.calendar-event){background:var(--strain-bg,#f8fafc)}
+.record[data-strain] .timeline-block{background:rgba(255,255,255,.72)}
