@@ -28,7 +28,10 @@
   }
 
   if (page === 'jars' || page === 'bags') {
-    ui.cards = rows => originalCards(rows.filter(row => belongsToPage(row, page)));
+    ui.cards = rows => {
+      const currentPage = new URLSearchParams(window.location.search).get('page') || 'home';
+      return originalCards(rows.filter(row => currentPage === 'jars' || currentPage === 'bags' ? belongsToPage(row, currentPage) : true));
+    };
 
     // Correct the record count in the page heading after the filtered cards render.
     const app = document.querySelector('#app');
@@ -36,7 +39,7 @@
       const updateCount = () => {
         const title = app.querySelector('.page-title p');
         const count = app.querySelectorAll('.records > .record').length;
-        if (title && title.textContent !== `${count} active records`) title.textContent = `${count} active records`;
+        if (title && /active records$/.test(title.textContent || '') && title.textContent !== `${count} active records`) title.textContent = `${count} active records`;
       };
       const observer = new MutationObserver(updateCount);
       observer.observe(app, { childList: true, subtree: true });
