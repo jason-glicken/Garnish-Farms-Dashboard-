@@ -712,3 +712,8 @@ body{padding-top:var(--gf-header-height,190px)}
 
 /* Seamless tinted timelines: no outline against matching card background. */
 .record[data-strain] .timeline-block{border:none;box-shadow:none}
+
+/* Give each strain tab a quiet outline and comfortable scroll-edge breathing room. */
+#gf-header .site-header nav.strain-nav{padding-left:10px!important;padding-right:10px!important;scroll-padding-inline:10px;box-sizing:border-box}
+#gf-header .site-header nav.strain-nav a{border:1px solid color-mix(in srgb,var(--strain-color,#64748b) 32%,#dce4df)!important;border-radius:8px}
+#gf-header .site-header nav.strain-nav a.strain-filter-all{border-color:#d7dfd9!important;background:#f8faf8}
