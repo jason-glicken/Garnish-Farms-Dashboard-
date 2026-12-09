@@ -219,7 +219,7 @@ function physicalStageRows(rows,stage){
 }
 function dueFilterControls(rows,stage){
  const eligible=physicalStageRows(rows,stage);
- const today=P.today(),soon=P.add(today,7),status=x=>{const tasks=P.tasks([x]).filter(t=>t.due);return tasks.some(t=>t.due<today)?'overdue':tasks.some(t=>t.due>=today&&t.due<=soon)?'soon':'all'};
+ const today=P.today(),soon=P.add(today,7),status=x=>{const tasks=P.tasks([x]).filter(t=>t.kind===(stage==='Jars'?'shake':'stage')&&t.due);return tasks.some(t=>t.due<today)?'overdue':tasks.some(t=>t.due>=today&&t.due<=soon)?'soon':'all'};
  const counts={all:eligible.length,soon:eligible.filter(x=>status(x)==='soon').length,overdue:eligible.filter(x=>status(x)==='overdue').length};
  const current=['all','soon','overdue'].includes(params.get('due'))?params.get('due'):'all';
  const links=[['all','All'],['soon','Due Soon (7 days)'],['overdue','Overdue']].map(([key,label])=>{const url=new URL(location.href);url.searchParams.set('due',key);return '<a class="btn '+(current===key?'primary':'outline')+'" href="'+esc(url.pathname.split('/').pop()+url.search)+'" aria-current="'+(current===key?'page':'false')+'">'+label+' · '+counts[key]+'</a>'}).join(' ');
