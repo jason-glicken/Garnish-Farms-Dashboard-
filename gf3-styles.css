@@ -743,3 +743,8 @@ body{padding-top:var(--gf-header-height,190px)}
 /* Explicit emoji symbols must stay visible in compact KPI tiles. */
 #gf-header .site-header .kpis .kpi .kpi-label .kpi-symbol{display:inline-block!important;visibility:visible!important;opacity:1!important;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:19px!important;line-height:1!important;white-space:nowrap!important}
 #gf-header .site-header .kpis .kpi:first-child .kpi-label .kpi-symbol{font-size:17px!important}
+
+/* Culture cards inherit the same light strain tint as batch cards. */
+.culture-cards .culture-card{background:var(--strain-bg,#f8fafc)!important;border:1px solid color-mix(in srgb,var(--strain-color,#64748b) 35%,#dce4df)!important;border-left:4px solid var(--strain-color,#64748b)!important}
+.culture-cards .culture-card summary strong{color:var(--strain-color,#26312b)}
+.culture-cards .culture-card[open]{box-shadow:0 0 0 1px var(--strain-color,#64748b)}
