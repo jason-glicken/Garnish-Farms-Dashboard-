@@ -750,3 +750,8 @@ body{padding-top:var(--gf-header-height,190px)}
 .culture-cards .culture-card[open]{box-shadow:0 0 0 1px var(--strain-color,#64748b)}
 
 .culture-cards .culture-card,.culture-cards .culture-card>summary,.culture-cards .culture-card>.culture-edit-form{background-color:var(--strain-bg,#f1f5f9)!important}
+
+/* Visible strain colors on culture tiles, including Safari/iPhone. */
+.culture-cards .culture-card{background:var(--strain-bg,#e9f2eb)!important;border-left:5px solid var(--strain-color,#52815c)!important}
+.culture-cards .culture-card>summary{background:var(--strain-bg,#e9f2eb)!important;box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--strain-color,#52815c) 10%,transparent)!important}
+.culture-cards .culture-card>.culture-edit-form{background:var(--strain-bg,#e9f2eb)!important}
