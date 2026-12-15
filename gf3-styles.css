@@ -721,3 +721,5 @@ body{padding-top:var(--gf-header-height,190px)}
 /* Five equal dashboard KPI cards on one row, including Cultures. */
 #gf-header .site-header .kpis { grid-template-columns:repeat(5,minmax(0,1fr)); }
 #gf-header .site-header .kpis .kpi { min-width:0; }
+
+.culture-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}.culture-card{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.culture-card summary{cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:14px;list-style:none}.culture-card summary::-webkit-details-marker{display:none}.culture-card summary strong{font-size:16px}.culture-card summary span{font-size:12px;overflow-wrap:anywhere}.culture-card summary small{color:var(--green)}.culture-card[open]{border-color:var(--green)}.culture-edit-form{padding:0 14px 14px;display:grid;gap:10px}.culture-edit-form label{display:grid;gap:4px;font-size:12px}.culture-edit-form textarea,.culture-edit-form input,.culture-edit-form select{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px}
