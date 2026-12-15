@@ -717,3 +717,7 @@ body{padding-top:var(--gf-header-height,190px)}
 #gf-header .site-header nav.strain-nav{padding-left:10px!important;padding-right:10px!important;scroll-padding-inline:10px;box-sizing:border-box}
 #gf-header .site-header nav.strain-nav a{border:1px solid color-mix(in srgb,var(--strain-color,#64748b) 32%,#dce4df)!important;border-radius:8px}
 #gf-header .site-header nav.strain-nav a.strain-filter-all{border-color:#d7dfd9!important;background:#f8faf8}
+
+/* Five equal dashboard KPI cards on one row, including Cultures. */
+#gf-header .site-header .kpis { grid-template-columns:repeat(5,minmax(0,1fr)); }
+#gf-header .site-header .kpis .kpi { min-width:0; }
