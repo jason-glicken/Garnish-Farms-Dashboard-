@@ -732,3 +732,10 @@ body{padding-top:var(--gf-header-height,190px)}
 #gf-header .site-header .kpis .kpi strong,#gf-header .site-header .kpis .kpi strong b{font-size:clamp(13px,3.5vw,18px);font-weight:700;line-height:1.1}
 
 #gf-header .site-header .kpis .kpi strong::before{content:'= ';font-size:inherit;font-weight:500;margin-right:2px}
+
+#gf-header .site-header .kpis .kpi{flex-direction:row;gap:3px;align-items:center;justify-content:center;min-height:42px;padding:4px 2px}
+#gf-header .site-header .kpis .kpi .kpi-label{font-size:clamp(10px,2.8vw,16px);line-height:1;white-space:nowrap}
+#gf-header .site-header .kpis .kpi:first-child .kpi-label{font-size:clamp(7px,1.8vw,10px)}
+#gf-header .site-header .kpis .kpi .kpi-equals{display:inline;font-size:11px;color:#68716b}
+#gf-header .site-header .kpis .kpi strong::before{content:none}
+#gf-header .site-header .kpis .kpi strong,#gf-header .site-header .kpis .kpi strong b{font-size:clamp(11px,2.8vw,16px)}
