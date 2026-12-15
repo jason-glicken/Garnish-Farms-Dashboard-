@@ -730,3 +730,5 @@ body{padding-top:var(--gf-header-height,190px)}
 #gf-header .site-header .kpis .kpi .kpi-label{display:block;max-width:100%;font-size:clamp(7px,1.85vw,10px);font-weight:700;letter-spacing:0;white-space:nowrap;line-height:1.1}
 #gf-header .site-header .kpis .kpi .kpi-equals{display:none}
 #gf-header .site-header .kpis .kpi strong,#gf-header .site-header .kpis .kpi strong b{font-size:clamp(13px,3.5vw,18px);font-weight:700;line-height:1.1}
+
+#gf-header .site-header .kpis .kpi strong::before{content:'= ';font-size:inherit;font-weight:500;margin-right:2px}
