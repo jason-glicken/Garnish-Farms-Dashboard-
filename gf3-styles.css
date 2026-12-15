@@ -739,3 +739,7 @@ body{padding-top:var(--gf-header-height,190px)}
 #gf-header .site-header .kpis .kpi .kpi-equals{display:inline;font-size:11px;color:#68716b}
 #gf-header .site-header .kpis .kpi strong::before{content:none}
 #gf-header .site-header .kpis .kpi strong,#gf-header .site-header .kpis .kpi strong b{font-size:clamp(11px,2.8vw,16px)}
+
+/* Explicit emoji symbols must stay visible in compact KPI tiles. */
+#gf-header .site-header .kpis .kpi .kpi-label .kpi-symbol{display:inline-block!important;visibility:visible!important;opacity:1!important;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:19px!important;line-height:1!important;white-space:nowrap!important}
+#gf-header .site-header .kpis .kpi:first-child .kpi-label .kpi-symbol{font-size:17px!important}
