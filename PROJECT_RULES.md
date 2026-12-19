@@ -128,6 +128,7 @@ These are inspection findings, not permission to make unrelated changes:
 - **Header composition:** Brand/status and Settings, compact production cards, New Batch/Harvest/Yield actions, then the strain ribbon. No duplicate body menu.
 - **Data safety:** Existing production data and Supabase integration must be preserved.
 - **Culture batches (2026-12-18):** Create 1–20 liquid cultures or agar plates from shared strain, date, source, status and notes. Each item has its own unique ID and record; multiple items share a persistent batch ID and remain independently editable. Existing single records are not retroactively grouped.
+- **Failure workflow (2026-12-18):** Saving a container failure returns to the originating dashboard route with its strain and due-date filters preserved, restoring the current list position or advancing to the next sibling where available. Direct failure-page visits retain the Manage Container fallback.
 - **Release discipline:** Use the latest GitHub repository as source; verify the final change and be honest about what could not be tested.
 - **2026-11-30 — GitHub workflow:** Verified direct write access. Use development branches and reviewed pull requests by default; ZIP delivery is a fallback. Preserve all existing architecture and data safety rules.
 
