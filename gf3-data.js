@@ -57,7 +57,8 @@ const store={
  async deleteContainer(id){const snap=await this.refresh(true),x=snap.containers.find(v=>String(v.itemId)===String(id));if(!x||x.isLegacy)throw Error('Individual record required');if(snap.harvests.some(h=>String(h.batch_pk)===String(x.parentId)||h.batch_id===x.parentBatchId))throw Error('Batch has harvest history; archive instead.');if(snap.items.filter(v=>String(v.batch_id)===String(x.parentId)).length<=1)throw Error('Last container in batch: archive instead to preserve parent history and prevent legacy placeholders.');const {data,error}=await q().from('batch_items').delete().eq('id',id).select('id').single();if(error)throw error;this.invalidate();return data},
  async updateContainer(id,patch){const {data,error}=await q().from('batch_items').update({...patch,updated_at:new Date().toISOString()}).eq('id',id).select().single();if(error)throw error;this.invalidate();return data},
  async recordHarvest(item,{date,weight,flush,notes}){const {error}=await q().from('harvests').insert([{batch_pk:item.parentId,batch_id:item.parentBatchId||item.batch_id,strain:item.strain,harvest_date:date,flush_number:flush,weight_lbs:weight,notes}]);if(error)throw error;this.invalidate();return true},
- async addCulture(row){const {data,error}=await q().from('cultures').insert([row]).select().single();if(error)throw error;this.invalidate();return data}
+ async addCulture(row){return (await this.addCultures([row]))[0]},
+ async addCultures(records){const {data,error}=await q().from('cultures').insert(records).select();if(error)throw error;this.invalidate();return data}
 };
 window.GF={client,auth,store};
 })();
