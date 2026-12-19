@@ -780,3 +780,12 @@ body{padding-top:var(--gf-header-height,190px)}
   }
   #app input[type=date]::-webkit-date-and-time-value { text-align:left; min-width:0; }
 }
+
+/* Culture batches contain the same independent culture cards as single records. */
+.culture-batch { grid-column:1/-1; min-width:0; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.culture-batch > summary { display:flex; flex-direction:column; gap:4px; padding:13px; cursor:pointer; overflow-wrap:anywhere; }
+.culture-batch > summary strong { color:var(--green); }
+.culture-batch > summary span { color:var(--muted); font-size:12px; }
+.culture-batch > .culture-cards { padding:0 12px 12px; }
+.culture-batch-preview { grid-column:1/-1; margin:0; overflow-wrap:anywhere; }
+.culture-batch-preview:empty { display:none; }
