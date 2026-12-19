@@ -782,9 +782,9 @@ body{padding-top:var(--gf-header-height,190px)}
 }
 
 /* Culture batches contain the same independent culture cards as single records. */
-.culture-batch { grid-column:1/-1; min-width:0; border:1px solid var(--line); border-radius:12px; background:#fff; }
-.culture-batch > summary { display:flex; flex-direction:column; gap:4px; padding:13px; cursor:pointer; overflow-wrap:anywhere; }
-.culture-batch > summary strong { color:var(--green); }
+.culture-batch { grid-column:1/-1; min-width:0; border:1px solid color-mix(in srgb,var(--strain-color,#64748b) 35%,#dce4df); border-left:5px solid var(--strain-color,#64748b); border-radius:12px; background:var(--strain-bg,#f1f5f9); overflow:hidden; }
+.culture-batch > summary { display:flex; flex-direction:column; gap:4px; padding:13px; cursor:pointer; overflow-wrap:anywhere; background:var(--strain-bg,#f1f5f9); box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--strain-color,#64748b) 10%,transparent); }
+.culture-batch > summary strong { color:var(--ink); }
 .culture-batch > summary span { color:var(--muted); font-size:12px; }
 .culture-batch > .culture-cards { padding:0 12px 12px; }
 .culture-batch-preview { grid-column:1/-1; margin:0; overflow-wrap:anywhere; }
